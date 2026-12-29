@@ -50,7 +50,7 @@ $$
 [A \otimes B]_{i_1,\dots,i_r,j_1,\dots,j_s} := A_{i_1,\dots,i_r} \cdot B_{j_1,\dots,j_s} .
 $$ {#eq-tn-product}
 
-在图形上，张量积只需将两个张量**并置 (placed next to each other)** 即可，如 @fig-tn-ops (a) 所示。因此，一个包含若干互不相连连通分支的张量网络，其值等于各分支对应张量值的乘积。
+在图形上，张量积只需将两个张量**并置 (placed next to each other)** 即可，如 @fig-tn-ops 所示。因此，一个包含若干互不相连连通分支的张量网络，其值等于各分支对应张量值的乘积。
 
 取 $u=(1,2)\in\mathbb{C}^2$，$v=(3,4,5)\in\mathbb{C}^3$。按式 @eq-tn-product，$(u\otimes v)_{ij}=u_i v_j$，于是它是一个 $2\times 3$ 矩阵：
 
