@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 258" width="780" height="258">
+
+  <style>
+    .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; }
+    .div { stroke: #e2e8f0; stroke-width: 1.2; }
+    .axis { stroke: #cbd5e1; stroke-width: 1.1; stroke-dasharray: 3,3; fill: none; }
+    .hull { fill: #fef3c7; fill-opacity: 0.72; stroke: #d97706; stroke-width: 1.4; stroke-dasharray: 4,3; }
+    .radial { stroke: #92400e; stroke-width: 1.8; stroke-linecap: round; fill: none; }
+    .wire-a { stroke: #3730a3; stroke-width: 3; stroke-linecap: round; fill: none; }
+    .wire-b { stroke: #166534; stroke-width: 3; stroke-linecap: round; fill: none; }
+    .wire-c { stroke: #b45309; stroke-width: 3; stroke-linecap: round; fill: none; }
+    .site { fill: #c7d2fe; stroke: #3730a3; stroke-width: 1.8; }
+    .copy { fill: #fde68a; stroke: #92400e; stroke-width: 1.8; }
+    .pill { fill: #eef2ff; stroke: #c7d2fe; stroke-width: 1; }
+    .pill-amber { fill: #fffbeb; stroke: #fde68a; stroke-width: 1; }
+    .pill-green { fill: #f0fdf4; stroke: #bbf7d0; stroke-width: 1; }
+    .lbl { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 14px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .lbl-rm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 13.5px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .lbl-sm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 12.5px; fill: #334155; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .cap { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; fill: #334155; text-anchor: middle; }
+    .cap-sub { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #64748b; text-anchor: middle; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="778" height="256" rx="10" />
+
+  <!-- Panel (a): 2-site wire = Euclidean distance -->
+  <line class="axis" x1="34" y1="152" x2="220" y2="152"/>
+  <line class="axis" x1="48" y1="36" x2="48" y2="162"/>
+
+  <line class="wire-a" x1="76" y1="132" x2="188" y2="74"/>
+  <circle class="site" cx="76" cy="132" r="7"/>
+  <circle class="site" cx="188" cy="74" r="7"/>
+  <text class="lbl" x="72" y="148">x₁</text>
+  <text class="lbl" x="196" y="60">x₂</text>
+  <text class="lbl-sm" x="122" y="88" style="fill:#3730a3;">d₁₂ = ‖x₁ − x₂‖</text>
+
+  <rect class="pill" x="44" y="172" width="166" height="26" rx="6"/>
+  <text class="lbl-rm" x="127" y="185">c(wire₁₂) = d₁₂</text>
+
+  <text class="cap" x="127" y="220">(a) 两点间 1-bit wire</text>
+  <text class="cap-sub" x="127" y="238">对数代价 = 欧几里得距离</text>
+
+  <!-- Divider 1 -->
+  <line class="div" x1="252" y1="18" x2="252" y2="244"/>
+
+  <!-- Panel (b): 3-site copy tensor <2> = half perimeter (mean width) -->
+  <polygon class="hull" points="384,48 456,144 312,144"/>
+
+  <!-- Radial connections from central copy node <2> to x1, x2, x3 -->
+  <line class="radial" x1="384" y1="112" x2="384" y2="48"/>
+  <line class="radial" x1="384" y1="112" x2="456" y2="144"/>
+  <line class="radial" x1="384" y1="112" x2="312" y2="144"/>
+
+  <circle class="copy" cx="384" cy="112" r="14"/>
+  <text class="lbl-rm" x="384" y="112" style="font-size:12px;">⟨2⟩</text>
+
+  <circle class="site" cx="384" cy="48" r="6.5"/>
+  <circle class="site" cx="456" cy="144" r="6.5"/>
+  <circle class="site" cx="312" cy="144" r="6.5"/>
+
+  <text class="lbl" x="384" y="32">x₁</text>
+  <text class="lbl" x="472" y="148">x₂</text>
+  <text class="lbl" x="296" y="148">x₃</text>
+
+  <text class="lbl-sm" x="336" y="88">d₃₁</text>
+  <text class="lbl-sm" x="434" y="88">d₁₂</text>
+  <text class="lbl-sm" x="384" y="156">d₂₃</text>
+
+  <rect class="pill-amber" x="276" y="172" width="216" height="26" rx="6"/>
+  <text class="lbl-rm" x="384" y="185">c(⟨2⟩) = ½ (d₁₂ + d₂₃ + d₃₁)</text>
+
+  <text class="cap" x="384" y="220">(b) 三点共享 1 bit（单位张量 ⟨2⟩）</text>
+  <text class="cap-sub" x="384" y="238">对数代价 = 凸包平均宽度（半周长）</text>
+
+  <!-- Divider 2 -->
+  <line class="div" x1="516" y1="18" x2="516" y2="244"/>
+
+  <!-- Panel (c): Matrix multiplication <2,2,2> = 3 wires tensor product = full perimeter -->
+  <line class="wire-a" x1="648" y1="48" x2="576" y2="144"/>
+  <line class="wire-b" x1="648" y1="48" x2="720" y2="144"/>
+  <line class="wire-c" x1="576" y1="144" x2="720" y2="144"/>
+
+  <circle class="site" cx="648" cy="48" r="6.5"/>
+  <circle class="site" cx="720" cy="144" r="6.5"/>
+  <circle class="site" cx="576" cy="144" r="6.5"/>
+
+  <text class="lbl" x="648" y="32">x₁</text>
+  <text class="lbl" x="736" y="148">x₂</text>
+  <text class="lbl" x="560" y="148">x₃</text>
+
+  <text class="lbl-sm" x="598" y="88" style="fill:#3730a3;">d₃₁</text>
+  <text class="lbl-sm" x="698" y="88" style="fill:#166534;">d₁₂</text>
+  <text class="lbl-sm" x="648" y="156" style="fill:#b45309;">d₂₃</text>
+
+  <text class="lbl-rm" x="648" y="114" style="font-size:12.5px;fill:#166534;">⟨2,2,2⟩ = ⊗ 三条 wire</text>
+
+  <rect class="pill-green" x="528" y="172" width="240" height="26" rx="6"/>
+  <text class="lbl-rm" x="648" y="185" style="font-size:12px;">c(⟨2,2,2⟩) = d₁₂ + d₂₃ + d₃₁ = 2 c(⟨2⟩)</text>
+
+  <text class="cap" x="648" y="220">(c) 矩阵乘法张量 ⟨2, 2, 2⟩</text>
+  <text class="cap-sub" x="648" y="238">三条 wire 对数相加 = 整个周长（比值 = 2）</text>
+
+</svg>

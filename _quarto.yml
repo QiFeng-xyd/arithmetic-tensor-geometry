@@ -1,0 +1,41 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "算术张量几何"
+  subtitle: "算术张量几何"
+  author: "个人学术笔记"
+  date: "last-modified"
+  chapters:
+    - index.qmd
+    - 01-张量网络.qmd
+  appendices:
+    - A1-张量积.qmd
+
+lang: zh-Hans
+language:
+  crossref-thm-title: "定理"
+  crossref-lem-title: "引理"
+  crossref-cor-title: "推论"
+  crossref-prp-title: "命题"
+  crossref-def-title: "定义"
+  crossref-exm-title: "例"
+  crossref-rem-title: "注"
+  crossref-fig-title: "图"
+  crossref-tbl-title: "表"
+  crossref-eq-prefix: "式"
+  crossref-sec-prefix: "第"
+  proof-title: "证明"
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    html-math-method: katex
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    number-depth: 4

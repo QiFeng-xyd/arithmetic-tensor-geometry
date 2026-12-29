@@ -1,0 +1,483 @@
+::: {.chapter-meta}
+来源：Keith Conrad，《Tensor Products》（第 1–14 页，涵盖第 1–3 节）
+:::
+
+**全局约定**：除非特别说明，$R$ 始终表示带乘法单位元 $1$ 的交换环 (commutative ring)，所有 $R$-模 (module) $M, N$ 均假定为酉模 (unital module)，即对任意 $m \in M$ 有 $1 \cdot m = m$。原文以粗体记号 $\mathbf{R}, \mathbf{C}, \mathbf{Q}, \mathbf{Z}$ 表示常用数系，本笔记统一采用 $\mathbb{R}, \mathbb{C}, \mathbb{Q}, \mathbb{Z}$。
+
+# 张量积
+
+## 引言 {#sec-tp-intro}
+
+直和 (direct sum) $M \oplus N$ 是模上的「加法」运算；本文引入模上的「乘法」运算——**张量积 (tensor product)** $M \otimes_R N$。本节先给出直观刻画，严格定义与构造将在 @sec-tp-construction 中展开。
+
+向量空间要求系数来自一个能加减乘除的数系（域，如 $\mathbb{Q},\mathbb{R},\mathbb{C}$）；模只要求系数来自一个能加减乘、但不一定能除的数系（环，如 $\mathbb{Z}$）。其余公理完全相同。
+
+- **域 (field)** $K$：有 $+, -, \times$，且每个非零元素都有逆，即可以除。例：$\mathbb{Q}, \mathbb{R}, \mathbb{C}, \mathbb{F}_p$。
+- **环 (ring)** $R$：有 $+, -, \times$，有 $0$ 和 $1$，满足通常的交换、结合、分配律，**但不要求非零元素可逆**。
+
+所以 $\mathbb{Z}$ 是环不是域（$2$ 在 $\mathbb{Z}$ 里不能除），$\mathbb{Z}/n\mathbb{Z}$、多项式环 $K[x]$都是环
+
+### 模的定义 {#sec-mod-def}
+
+设 $R$ 是一个环，通常要求有乘法单位元 $1_R$。一个**左 $R$-模**是一个集合 $M$，配备两种运算： 1. 加法 $$ +: M \times M \to M, $$ 使 $(M,+)$ 成为加法交换群，即有零元 $0_M$、每个元素有负元，并且加法交换、结合。 2. 标量乘法 $$ R \times M \to M, \qquad (r,m) \mapsto rm, $$ 满足对任意 $r,s \in R$，$m,n \in M$： $$ \begin{aligned} r(m+n) &= rm + rn, \\ (r+s)m &= rm + sm, \\ (rs)m &= r(sm), \\ 1_R m &= m. \end{aligned} $$ 这四条分别表示：
+- $R$ 中每个元素 $r$ 对 $M$ 的作用保持加法；
+- $R$ 的加法对应到 $M$ 上的加法作用；
+- 连续作用与 $R$ 的乘法相容；
+- $R$ 的单位元作用为恒等。 
+注意：这里 $rm \in M$，标量 $r$ 来自环 $R$，被作用的对象 $m$ 来自加法交换群 $M$。**模不是要求 $R \subseteq M$**，而是要求 $R$ 通过标量乘法作用在 $M$ 上。
+
+如果标量乘法写成 $$ M \times R \to M, \qquad (m,r) \mapsto mr, $$ 并满足 $$ \begin{aligned} (m+n)r &= mr + nr, \\ m(r+s) &= mr + ms, \\ m(rs) &= (mr)s, \\ m1_R &= m, \end{aligned} $$ 则称 $M$ 为**右 $R$-模**。
+
+左模和右模的区别在于标量写在左边还是右边，以及乘法顺序如何对应。若 $R$ 是交换环，则左模和右模没有本质区别，通常直接说“$R$-模”。
+
+向量空间就是域上的模：
+- 若 $K$ 是域，则一个左 $K$-模就是一个 $K$-向量空间。 
+- 因为域中每个非零元素都可逆，所以向量空间的线性代数性质很好：有基、有维数、子空间有补空间等。 
+- 一般环 $R$ 中的元素不一定可逆，所以 $R$-模不一定有基，不一定有维数，可能有挠元，子模不一定有直和补。 
+
+### 模与向量空间的区别 {#sec-mod-vs-vector-space}
+
+#### 模未必有基
+
+向量空间里「线性无关 + 生成」的基总是存在，但模里不保证。看 $\mathbb{Z}/7\mathbb{Z}$ 作为 $\mathbb{Z}$-模：$\{\bar 1\}$ 生成整个模，但 $7\cdot \bar 1=0$ 而 $7\ne 0$，所以 $\{\bar 1\}$ 不是线性无关，**它只是生成集，不是基**。
+
+#### 有挠元(torsion)
+
+在向量空间里 $av=0,\ a\ne 0 \Rightarrow v=0$（因为可以除以 $a$）。在模里不成立：
+
+$$
+7\cdot \bar 3 = 0 \quad\text{在 }\mathbb{Z}/7\mathbb{Z}\text{ 中},\qquad \bar 3\ne 0 .
+$$
+#### 不能解方程 $ax=b$
+
+因为 $R$ 里元素不一定可逆，模里没有 $v\mapsto av$ 可逆这种操作。
+
+### 向量空间与一般模上的张量积 {#sec-tp-intro-vs-mod}
+
+设 $V$ 与 $W$ 为域 $K$ 上的向量空间，分别选取基 $\{e_i\}$ 与 $\{f_j\}$。张量积 $V \otimes_K W$ 可先直观地定义为以形式符号 $e_i \otimes f_j$ 为基的 $K$-向量空间（按定义声明这些符号线性无关），其中元素为形式线性组合 $\sum_{i,j} c_{ij} e_i \otimes f_j$（$c_{ij} \in K$），称为**张量 (tensor)**。对 $v \in V$ 与 $w \in W$，将二者分别用基展开，再视 $\otimes$ 为允许提取标量的非交换乘法进行分配展开，即得 $v \otimes w \in V \otimes_K W$。
+
+例如，取 $V = W = \mathbb{R}^2 = \mathbb{R} e_1 + \mathbb{R} e_2$（标准基），则 $\mathbb{R}^2 \otimes_{\mathbb{R}} \mathbb{R}^2$ 是以 $e_1 \otimes e_1, e_1 \otimes e_2, e_2 \otimes e_1, e_2 \otimes e_2$ 为基的 $4$ 维向量空间。令 $v = e_1 - e_2$、$w = e_1 + 2e_2$，则
+
+$$
+v \otimes w = (e_1 - e_2) \otimes (e_1 + 2e_2) := e_1 \otimes e_1 + 2 e_1 \otimes e_2 - e_2 \otimes e_1 - 2 e_2 \otimes e_2 .
+$$ {#eq-tp-r2-example}
+
+为检验 $v \otimes w$ 是否依赖于基的选取，另取一组基 $e_1' = e_1 + e_2$、$e_2' = 2e_1 - e_2$。此时有 $v = -\frac{1}{3} e_1' + \frac{2}{3} e_2'$ 与 $w = \frac{5}{3} e_1' - \frac{1}{3} e_2'$。形式展开可得
+
+$$
+\begin{aligned}
+v \otimes w &= \left(-\frac{1}{3} e_1' + \frac{2}{3} e_2'\right) \otimes \left(\frac{5}{3} e_1' - \frac{1}{3} e_2'\right) \\
+&= -\frac{5}{9} e_1' \otimes e_1' + \frac{1}{9} e_1' \otimes e_2' + \frac{10}{9} e_2' \otimes e_1' - \frac{2}{9} e_2' \otimes e_2' .
+\end{aligned}
+$$
+
+将 $e_1', e_2'$ 关于 $e_1, e_2$ 的表达式代回并合并同类项，恰好还原为 @eq-tp-r2-example 右端。这提示 $v \otimes w$ 在 $\mathbb{R}^2 \otimes_{\mathbb{R}} \mathbb{R}^2$ 中的含义应与基的选取无关。
+
+推广至一般 $R$-模（未必存在基）时，须直接规定 $\otimes$ 应满足的运算法则：张量积 $M \otimes_R N$（读作「$M$ tensor $N$」或「$M$ tensor $N$ over $R$」）是由全体符号 $m \otimes n$（$m \in M, n \in N$）作为**生成集 (spanning set)**（而非基）生成的 $R$-模，且满足分配律
+
+$$
+(m + m') \otimes n = m \otimes n + m' \otimes n, \qquad m \otimes (n + n') = m \otimes n + m \otimes n',
+$$ {#eq-tp-distrib}
+
+以及标量相容律（对 $r \in R, m \in M, n \in N$）
+
+$$
+r(m \otimes n) = (rm) \otimes n = m \otimes (rn) .
+$$ {#eq-tp-scalar}
+
+因此记号 $rm \otimes n$ 无歧义，既可理解为 $r(m \otimes n)$ 也可理解为 $(rm) \otimes n$。
+
+将一般张量写作有限 $R$-线性组合 $r_1(m_1 \otimes n_1) + r_2(m_2 \otimes n_2) + \dots + r_k(m_k \otimes n_k)$（$k \ge 1, r_i \in R, m_i \in M, n_i \in N$），利用 @eq-tp-scalar 将 $r_i m_i$ 重命名为 $m_i$，即可写成纯粹的和式
+
+$$
+m_1 \otimes n_1 + m_2 \otimes n_2 + \dots + m_k \otimes n_k .
+$$ {#eq-tp-sum}
+
+直和 $M \oplus N$ 与张量积 $M \otimes_R N$ 的核心差异对比见 @tbl-tp-direct-sum-vs-tensor 。
+
+| 对比维度 | 直和 $M \oplus N$ | 张量积 $M \otimes_R N$ |
+| :--- | :--- | :--- |
+| 运算法则 | $(m+m', n) = (m,n) + (m',0)$，$r(m,n) = (rm, rn)$ | 满足 @eq-tp-distrib 与 @eq-tp-scalar |
+| 元素结构 | 每个元素均**恰为**一个有序对 $(m, n)$，且可拆为 $(m,0) + (0,n)$ | 元素为有限和 $\sum_{i=1}^k m_i \otimes n_i$，通常**多于**形如 $m \otimes n$ 的元素 |
+| 相等判定 | $(m,n) = (m',n') \iff m = m'$ 且 $n = n'$ | 若无基，无法直接比较形式和；需借助**泛性质**刻画 |
+| 自由模情形 | 若 $M, N$ 有基 $\{e_i\}, \{f_j\}$，基为 $\{(e_i, 0), (0, f_j)\}$ | 若 $M, N$ 有基 $\{e_i\}, \{f_j\}$，则为自由模，基为 $\{e_i \otimes f_j\}$ |
+
+: 直和与张量积的对比 {#tbl-tp-direct-sum-vs-tensor}
+
+::: {.callout-note title="推导注记：类比多项式环"}
+正如二元多项式环 $R[X, Y]$ 中的元素不仅包含乘积型多项式 $f(X)g(Y)$，而是它们的有限和 $\sum_{i,j} a_{ij} X^i Y^j$；原文脚注指出，事实上确有 $R$-模同构 $R[X, Y] \cong R[X] \otimes_R R[Y]$。
+:::
+
+当 $M$ 与 $N$ 没有基时，必须依赖**泛映射性质 (universal mapping property)**（简称泛性质）才能自洽地刻画 $M \otimes_R N$ 中的相等关系：$M \otimes_R N$ 是将 $M \times N$ 上的双线性映射转化为其上的线性映射的泛对象（按 Jeremy Kun 的表述，它是所有从 $M \times N$ 出发的双线性映射的「守门人 (gatekeeper)」）。
+
+### 历史脉络 {#sec-tp-intro-history}
+
+「张量」(tensor) 一词源于拉丁语 *tendere*，意为「拉伸」。原文第 2–3 页梳理的主要发展节点如 @tbl-tp-history 所示。
+
+| 年份 | 学者 | 主要贡献与术语演进 |
+| :--- | :--- | :--- |
+| 1822 | Cauchy | 在连续介质力学中提出柯西应力张量 (Cauchy stress tensor)，未用「张量」一词 |
+| 1844 | Grassmann | 创建称为「open product」的特殊张量运算 |
+| 1861 | Riemann | 在几何中引入黎曼曲率张量 (Riemann curvature tensor)，未用「张量」一词 |
+| 1884 / 1886 | Gibbs | 在 $\mathbb{R}^3$ 中引入张量积并称为「不定积」(indeterminate product) 以研究应变；1886 年推广至 $n$ 维 |
+| 1898 | Voigt | 在晶体应力与应变描述中首次以现代物理意义使用术语 *tensor* |
+| 1901 | Ricci 与 Levi-Civita | 系统使用张量（仍平淡地称为「systems」）；后因 Einstein 的广义相对论而广为流行 |
+| 1927 | Weyl | 在群论与量子力学著作中称 $V \otimes W$ 为「乘积空间」(product space)，记作 $V \times W$ |
+| 1936 | Murray 与 von Neumann | 在 Hilbert 空间（称为「直积」direct products）中引入符号 $\otimes$ |
+| 1938 | Whitney | 定义阿贝尔群的张量积（记作 $A \circ B$），并实质上提出泛性质观点 |
+| 1948 | Bourbaki | 系统建立交换环上模的张量积 |
+
+: 张量与张量积的历史简表 {#tbl-tp-history}
+
+## 双线性映射与多重线性映射 {#sec-tp-bilinear}
+
+### 双线性映射 {#sec-tp-bilinear-def}
+
+@eq-tp-distrib 与 @eq-tp-scalar 的本质是**双线性 (bilinearity)**。
+
+::: {#def-tp-bilinear}
+## 双线性映射
+设 $M, N, P$ 为 $R$-模。映射 $B: M \times N \to P$ 称为**双线性 (bilinear)**（或 $R$-双线性）映射，如果当固定其中一个变量时，它关于另一个变量是 $R$-线性的，即对任意 $m, m_1, m_2 \in M$、$n, n_1, n_2 \in N$ 及 $r \in R$，有
+
+$$
+B(m_1 + m_2, n) = B(m_1, n) + B(m_2, n), \qquad B(rm, n) = rB(m, n),
+$$ {#eq-tp-bilin-1}
+
+$$
+B(m, n_1 + n_2) = B(m, n_1) + B(m, n_2), \qquad B(m, rn) = rB(m, n) .
+$$ {#eq-tp-bilin-2}
+:::
+
+由此立得：对任意 $n \in N$ 有 $B(0, n) = 0$，对任意 $m \in M$ 有 $B(m, 0) = 0$。
+
+**双线性映射的典型例子**：
+
+1. $\mathbb{R}^n$ 上的点积 $\mathbf{v} \cdot \mathbf{w}$；更一般地，对 $A \in \mathrm{M}_n(\mathbb{R})$，映射 $\langle \mathbf{v}, \mathbf{w} \rangle = \mathbf{v} \cdot A\mathbf{w}$ 是双线性映射 $\mathbb{R}^n \times \mathbb{R}^n \to \mathbb{R}$。
+2. 矩阵乘法 $\mathrm{M}_{m,n}(\mathbb{R}) \times \mathrm{M}_{n,p}(\mathbb{R}) \to \mathrm{M}_{m,p}(\mathbb{R})$（点积是 $m = p = 1$ 的特例，写作 $\mathbf{v}^\top \mathbf{w}$）。
+3. $\mathbb{R}^3$ 上的叉积 $\mathbf{v} \times \mathbf{w}: \mathbb{R}^3 \times \mathbb{R}^3 \to \mathbb{R}^3$。
+4. 视为矩阵列向量的函数的二阶行列式 $\det: \mathrm{M}_2(R) \to R$。
+5. $R$-模的标量乘法 $R \times M \to M$。
+6. 环乘法 $R \times R \to R$。
+7. 设对偶模 $M^\vee = \operatorname{Hom}_R(M, R)$，对偶配对 (dual pairing) $M^\vee \times M \to R$，$(\varphi, m) \mapsto \varphi(m)$。
+8. 对给定的 $\varphi \in M^\vee$ 与 $\psi \in N^\vee$，映射 $M \times N \to R$，$(m, n) \mapsto \varphi(m)\psi(n)$。
+9. **复合保持双线性（极其重要）**：若 $B: M \times N \to P$ 为双线性映射，$L: P \to Q$ 为线性映射，则复合映射 $L \circ B: M \times N \to Q$ 仍为双线性映射。
+10. 预期中的典范映射 $M \times N \to M \otimes_R N$，$(m, n) \mapsto m \otimes n$。
+
+**非双线性映射的反例**：
+
+1. $R$-模的加法 $M \times M \to M$，$(m, m') \mapsto m + m'$ 通常不是双线性的，因为固定 $m'$ 时一般有 $(m_1 + m_2) + m' \neq (m_1 + m') + (m_2 + m')$。
+2. 对 $\varphi \in M^\vee, \psi \in N^\vee$，和映射 $(m, n) \mapsto \varphi(m) + \psi(n)$ 通常不是双线性的。
+3. 将 $\mathrm{M}_n(\mathbb{C})$ 视为 $\mathbb{C}$-向量空间时，映射 $(A, B) \mapsto A\overline{B}$ 虽是双加法的 (biadditive)，但对 $z \in \mathbb{C}$ 有 $A\overline{zB} = \overline{z}(A\overline{B}) \neq z(A\overline{B})$，故非 $\mathbb{C}$-双线性。
+
+::: {.callout-note title="推导注记：为何定义域写作 $M \times N$ 而非 $M \oplus N$"}
+双线性映射的定义不依赖定义域上的模结构。加法 $R \times R \to R$ 是 $R \oplus R \to R$ 上的线性映射，但乘法 $R \times R \to R$ 并非线性映射（一般 $(r+r')(s+s') \neq rs + r's'$），而是双线性的。直观上，线性映射是广义加法，双线性映射是广义乘法；切勿将 $M \times N$ 上的双线性映射与 $M \oplus N$ 上的线性映射混淆。
+:::
+
+### 多重线性映射与值域特征 {#sec-tp-multilinear}
+
+设 $M_1, \dots, M_k, M$ 为 $R$-模。映射 $f: M_1 \times \dots \times M_k \to M$ 若在其余分量固定时关于每个 $m_i$ 均为 $R$-线性的，则称为**多重线性 (multilinear)**（或 **$k$-多重线性 ($k$-multilinear)**）映射。$2$-多重线性即双线性。
+
+原文给出的典型例子包括：
+
+1. 标量三重积 $\mathbf{u} \cdot (\mathbf{v} \times \mathbf{w}): (\mathbb{R}^3)^3 \to \mathbb{R}$（三线性）。
+2. $f(\mathbf{u}, \mathbf{v}, \mathbf{w}) = (\mathbf{u} \cdot \mathbf{v})\mathbf{w}: (\mathbb{R}^n)^3 \to \mathbb{R}^n$（三线性）。
+3. $M^\vee \times M \times N \to N$，$(\varphi, m, n) \mapsto \varphi(m)n$（三线性）。
+4. 若 $B: M \times N \to P$ 与 $B': P \times Q \to T$ 双线性，则 $(m, n, q) \mapsto B'(B(m, n), q)$ 为三线性。
+5. $k$ 重环乘法 $R \times \dots \times R \to R$（$k$-多重线性）。
+6. 视为列向量函数的行列式 $\det: \mathrm{M}_n(R) \to R$（$n$-多重线性）。
+7. $k$-多重线性映射 $f: M_1 \times \dots \times M_k \to M$ 与线性映射 $L: M \to N$ 的复合 $L \circ f$ 仍为 $k$-多重线性。
+8. 对 $f: \mathbb{R}^m \to \mathbb{R}^n$ 及 $\mathbf{x} \in \mathbb{R}^m$，其 $k$ 阶导数 $(D^k f)_{\mathbf{x}}: (\mathbb{R}^m)^k \to \mathbb{R}^n$ 是 $k$-多重线性的。
+
+全体 $R$-双线性映射 $M \times N \to P$ 在函数加法与数乘下构成 $R$-模，记作 $\operatorname{Bil}_R(M, N; P)$（类似 $\operatorname{Hom}_R(M, N)$）。然而，与线性映射相比，双线性映射缺少两个重要特征：
+
+1. **没有「核」(kernel)**，因为 $M \times N$ 本身不是模。
+2. **像集未必构成子模 (submodule)**。
+
+::: {#exm-tp-rank1}
+## 双线性映射的像未必是子空间
+定义 $B: \mathbb{R}^n \times \mathbb{R}^n \to \mathrm{M}_n(\mathbb{R})$ 为 $B(\mathbf{v}, \mathbf{w}) = \mathbf{v}\mathbf{w}^\top$（列向量乘行向量）。例如 $n = 2$ 时，
+
+$$
+B\!\left(\begin{pmatrix} a_1 \\ a_2 \end{pmatrix}, \begin{pmatrix} b_1 \\ b_2 \end{pmatrix}\right) = \begin{pmatrix} a_1 \\ a_2 \end{pmatrix}(b_1, b_2) = \begin{pmatrix} a_1 b_1 & a_1 b_2 \\ a_2 b_1 & a_2 b_2 \end{pmatrix} .
+$$
+
+一般地，若 $\mathbf{v} = \sum a_i e_i$、$\mathbf{w} = \sum b_j e_j$（标准基），则 $\mathbf{v}\mathbf{w}^\top = (a_i b_j)$ 关于 $\mathbf{v}$ 和 $\mathbf{w}$ 均为 $\mathbb{R}$-双线性的。但当 $n \ge 2$ 时，$B$ 的像对加法不封闭：每个矩阵 $B(\mathbf{v}, \mathbf{w})$ 的各列均为 $\mathbf{v}$ 的标量倍，故秩为 $1$ 或 $0$；然而
+
+$$
+B(e_1, e_1) + B(e_2, e_2) = e_1 e_1^\top + e_2 e_2^\top = \begin{pmatrix} 1 & 0 & \cdots & 0 \\ 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & 0 \end{pmatrix}
+$$
+
+的像空间为 $2$ 维（秩为 $2$），不可能写成任何单个 $B(\mathbf{v}, \mathbf{w})$ 的形式。（同理，$\sum_{i=1}^n B(e_i, e_i) = I_n$ 亦不在像集中。）
+:::
+
+## 张量积的构造与泛性质 {#sec-tp-construction}
+
+双线性映射 $M \times N \to P$ 与线性映射 $P \to Q$ 复合后仍为双线性映射（如 @fig-tp-comp-idea 所示）。我们希望找到一个 $R$-模 $T$ 与双线性映射 $b: M \times N \to T$，使得**每一个**从 $M \times N$ 出发的双线性映射都能唯一地经由 $b$ 与一个线性映射复合而成。
+
+```{mermaid}
+%%| label: fig-tp-comp-idea
+%%| fig-cap: "双线性映射与线性映射的复合仍为双线性映射"
+flowchart LR
+    MN["M × N"]
+    P["P"]
+    Q["Q"]
+    MN -->|"双线性"| P
+    P -->|"线性"| Q
+    MN -->|"复合仍为双线性"| Q
+```
+
+这类似于群 $G$ 的阿贝尔化 (abelianization) $G/[G, G]$ 的泛性质：从 $G$ 到任意阿贝尔群 $A$ 的群同态都唯一地通过典范同态 $\pi: G \to G/[G, G]$ 分解为从 $G/[G, G]$ 出发的群同态。区别在于：阿贝尔化中的映射全是群同态，而张量积的泛性质中，从 $M \times N$ 出发的映射是**双线性**的，从 $M \otimes_R N$ 出发的映射是**线性**的。
+
+### 泛性质定义与唯一性 {#sec-tp-ump}
+
+::: {#def-tp-universal}
+## 张量积（泛性质定义）
+$R$-模 $M$ 与 $N$ 的**张量积 (tensor product)** $M \otimes_R N$ 是一个配有双线性映射 $\otimes: M \times N \to M \otimes_R N$ 的 $R$-模，满足如下泛性质：对任意 $R$-模 $P$ 及任意双线性映射 $B: M \times N \to P$，均存在**唯一**的线性映射 $L: M \otimes_R N \to P$，使得 @fig-tp-ump 所示图表交换（即 $L \circ \otimes = B$）。
+:::
+
+```{mermaid}
+%%| label: fig-tp-ump
+%%| fig-cap: "张量积的泛映射性质交换图"
+flowchart LR
+    MN["M × N"]
+    T["M ⊗_R N"]
+    P["P"]
+    MN -->|"⊗"| T
+    MN -->|"B"| P
+    T -.->|"∃! L (线性)"| P
+```
+
+::: {.callout-note title="概念提醒"}
+张量积的泛性质刻画的不是孤立的模 $T$，而是**有序对** $(T, b)$，即模 $T$ 连同其配备的指定双线性映射 $b: M \times N \to T$。
+:::
+
+在构造之前，先证明张量积在兼容唯一同构意义下是唯一的（原文在定理 3.2 前以未编号论证给出）。
+
+::: {#prp-tp-uniqueness}
+## 张量积的唯一性
+若 $R$-模与双线性映射对 $(T, b)$ 与 $(T', b')$ 均满足 @def-tp-universal 中的泛性质，则存在唯一的模同构 $f: T \xrightarrow{\sim} T'$ 使得 $f \circ b = b'$（其逆 $f': T' \xrightarrow{\sim} T$ 满足 $f' \circ b' = b$）。
+:::
+
+::: {.proof}
+由 $(T, b)$ 的泛性质，双线性映射 $b': M \times N \to T'$ 唯一地通过 $T$ 分解，即存在唯一线性映射 $f: T \to T'$ 使得 $f \circ b = b'$（图 (3.1)）。同理，由 $(T', b')$ 的泛性质，存在唯一线性映射 $f': T' \to T$ 使得 $f' \circ b' = b$（图 (3.2)）。将二者拼接得 $(f' \circ f) \circ b = f' \circ b' = b$，如 @fig-tp-unique 所示。
+
+消去中间层 $T'$ 后，$f' \circ f: T \to T$ 满足 $(f' \circ f) \circ b = b$（图 (3.3)）。而恒等映射 $\operatorname{id}_T: T \to T$ 同样满足此交换条件；由 $(T, b)$ 泛性质中的**唯一性**，必有 $f' \circ f = \operatorname{id}_T$。对称地，将两图按另一顺序拼接可得 $f \circ f' = \operatorname{id}_{T'}$。因此 $f$ 与 $f'$ 互为逆同构，且 $f \circ b = b'$ 将 $b$ 与 $b'$ 唯一兼容地等同起来。
+:::
+
+```{mermaid}
+%%| label: fig-tp-unique
+%%| fig-cap: "两个张量积之间的唯一同构论证（对应原文图 (3.1)–(3.3)）"
+flowchart LR
+    MN["M × N"]
+    T1["T"]
+    TP["T'"]
+    T2["T"]
+    MN -->|"b"| T1
+    MN -->|"b'"| TP
+    MN -->|"b"| T2
+    T1 -->|"f"| TP
+    TP -->|"f'"| T2
+```
+
+### 存在性构造 {#sec-tp-existence}
+
+::: {#thm-tp-existence}
+## 张量积的存在性
+任意两个 $R$-模 $M$ 与 $N$ 的张量积均存在。
+:::
+
+::: {.proof}
+将笛卡尔积 $M \times N$ 仅视作一个**集合**，在其上构造自由 $R$-模：
+
+$$
+F_R(M \times N) = \bigoplus_{(m, n) \in M \times N} R \delta_{(m, n)} .
+$$
+
+（注：这是一个极其庞大的自由模，例如 $R = \mathbb{R}, M = N = \mathbb{R}^3$ 时，它是 $|\mathbb{R}^6|$ 个 $\mathbb{R}$ 副本的直和，指标遍历 $\mathbb{R}^3$ 中所有向量对而非仅仅基向量对。）
+
+令 $D$ 为 $F_R(M \times N)$ 中由如下全部元素（遍历所有 $m, m' \in M, n, n' \in N, r \in R$）生成的子模：
+
+$$
+\begin{gathered}
+\delta_{(m+m', n)} - \delta_{(m, n)} - \delta_{(m', n)}, \qquad \delta_{(m, n+n')} - \delta_{(m, n)} - \delta_{(m, n')}, \qquad \delta_{(rm, n)} - \delta_{(m, rn)}, \\
+r\delta_{(m, n)} - \delta_{(rm, n)}, \qquad r\delta_{(m, n)} - \delta_{(m, rn)} .
+\end{gathered}
+$$
+
+定义商模作为张量积：$M \otimes_R N := F_R(M \times N) / D$，并将陪集 $\delta_{(m, n)} + D$ 简记为 $m \otimes n$。由 $D$ 的定义，在商模中立即得到诸如同余关系 $\delta_{(m+m', n)} \equiv \delta_{(m, n)} + \delta_{(m', n)} \pmod{D}$，即 $(m+m') \otimes n = m \otimes n + m' \otimes n$，其余关系亦然。这些关系表明映射 $\otimes: M \times N \to M \otimes_R N$，$(m, n) \mapsto m \otimes n$ 是双线性的。
+
+下面验证泛性质。设 $P$ 为任意 $R$-模，$B: M \times N \to P$ 为双线性映射。
+
+1. **存在性**：暂时忽略 $B$ 的双线性，将 $M \times N$ 视为集合。由自由模的泛性质，$B$ 唯一延拓为线性映射 $\ell: F_R(M \times N) \to P$，满足 $\ell(\delta_{(m, n)}) = B(m, n)$。由 $B$ 的双线性及 $\ell$ 的线性，有
+   $$
+   \begin{gathered}
+   \ell(\delta_{(m+m', n)}) = \ell(\delta_{(m, n)} + \delta_{(m', n)}), \qquad \ell(\delta_{(m, n+n')}) = \ell(\delta_{(m, n)} + \delta_{(m, n')}), \\
+   \ell(r\delta_{(m, n)}) = \ell(\delta_{(rm, n)}) = \ell(\delta_{(m, rn)}) .
+   \end{gathered}
+   $$
+   由此可见 $D$ 的全部生成元均落入 $\ker \ell$ 中，故 $D \subseteq \ker \ell$。因此 $\ell$ 诱导商模上的线性映射 $L: F_R(M \times N)/D \to P$，满足 $L(m \otimes n) = L(\delta_{(m, n)} + D) = \ell(\delta_{(m, n)}) = B(m, n)$，从而 $L \circ \otimes = B$（原文图 (3.4)）。
+
+2. **唯一性**：由自由模的构造，$F_R(M \times N)$ 中每个元素均为有限和 $r_1 \delta_{(m_1, n_1)} + \dots + r_k \delta_{(m_k, n_k)}$。商映射 $F_R(M \times N) \twoheadrightarrow M \otimes_R N$ 是线性的，故 $M \otimes_R N$ 中每个元素均可表为有限和
+
+$$
+r_1(m_1 \otimes n_1) + \dots + r_k(m_k \otimes n_k) .
+$$ {#eq-tp-elem-span}
+
+   这表明全体 $m \otimes n$ 作为 $R$-模生成了 $M \otimes_R N$。因此从 $M \otimes_R N$ 出发的任何线性映射均由其在全体 $m \otimes n$ 上的取值唯一确定，故满足 $L(m \otimes n) = B(m, n)$ 的线性映射 $L$ 至多只有一个。
+:::
+
+::: {.callout-note title="推导注记：生成元冗余"}
+注意到 $\delta_{(rm, n)} - \delta_{(m, rn)} = \bigl(r\delta_{(m, n)} - \delta_{(m, rn)}\bigr) - \bigl(r\delta_{(m, n)} - \delta_{(rm, n)}\bigr)$，因此在 $D$ 的五类生成元中第三类可由后两类推出；原文为清晰起见一并列出，并在验证 $D \subseteq \ker \ell$ 时直接使用。
+:::
+
+结合 @prp-tp-uniqueness 与 @thm-tp-existence ，我们称 $M \otimes_R N$ 为「该」张量积，称 $\otimes: M \times N \to M \otimes_R N$ 为**典范双线性映射 (canonical bilinear map)**。$M \otimes_R N$ 中的元素称为**张量 (tensor)**（常记作 $t$）；形如 $m \otimes n$ 的元素称为**基本张量 (elementary tensor)**（亦称简单张量 simple tensor、可分解张量 decomposable tensor、纯张量 pure tensor 或单项张量 monomial tensor）。
+
+需要牢记：正如自由模 $F_R(A)$ 中的元素通常不是 $\delta_a$，**$M \otimes_R N$ 中的元素通常不是基本张量**，而只是基本张量的有限和（原文脚注 8 提示在例 4.11 中给出 $\mathbb{R}^2 \otimes_{\mathbb{R}} \mathbb{R}^2$ 中的显式非基本张量；我们在 @exm-tp-rank1 中已见 $e_1 e_1^\top + e_2 e_2^\top \neq \mathbf{v}\mathbf{w}^\top$）。理解这一点的两个类比：
+
+- 二元多项式环 $R[X, Y]$ 中大多数多项式不是 $f(X)g(Y)$ 的形式，而是此类乘积的有限和；
+- 二元偏微分方程的解未必是分离变量解 $f(x)g(y)$，但一般解常由分离变量解叠加（有限或无穷求和）而成。
+
+::: {.callout-note title="推广：非交换环上的张量积"}
+原文脚注 7 指出，若 $R$ 非交换，对两个左 $R$-模要求 $r s B(m, n) = s r B(m, n)$ 会引发困难。此时正确的张量积 $M \otimes_R N$ 要求 $M$ 为右 $R$-模、$N$ 为左 $R$-模，映射满足「中线性」(middle-linear) $B(mr, n) = B(m, rn)$，且所得 $M \otimes_R N$ 仅是一个**阿贝尔群**而非 $R$-模。本文仅讨论交换环情形。
+:::
+
+### 基本性质与常见陷阱 {#sec-tp-properties}
+
+从现在起应当「忘记」利用庞大自由模作商的具体构造，转而系统地使用**泛性质**。先证明两个基本结果。
+
+::: {#thm-tp-spanning}
+## 生成集的张量积
+设 $R$-模 $M$ 与 $N$ 的生成集分别为 $\{x_i\}_{i \in I}$ 与 $\{y_j\}_{j \in J}$，则 $M \otimes_R N$ 作为 $R$-模由基本张量 $\{x_i \otimes y_j\}_{(i, j) \in I \times J}$ 线性生成。
+:::
+
+::: {.proof}
+任取基本张量 $m \otimes n \in M \otimes_R N$，写 $m = \sum_i a_i x_i$、$n = \sum_j b_j y_j$（其中仅有限个 $a_i, b_j \in R$ 非零）。由 $\otimes$ 的双线性，
+
+$$
+m \otimes n = \sum_i a_i x_i \otimes \sum_j b_j y_j = \sum_{i, j} a_i b_j \, x_i \otimes y_j .
+$$
+
+因此每个 $m \otimes n$ 都是 $\{x_i \otimes y_j\}$ 的有限 $R$-线性组合。由 @thm-tp-existence 已知每个张量都是基本张量的有限和，故 $\{x_i \otimes y_j\}$ 生成 $M \otimes_R N$。
+:::
+
+::: {.callout-note title="推导注记：不依赖具体构造的证明（原文脚注 10）"}
+能否仅用泛性质证明「基本张量生成 $T$」？可以：设 $M \times N \xrightarrow{b} T$ 为张量积，令 $T' \subseteq T$ 为由全体 $b(m, n)$ 生成的子模，并将 $b$ 的值域限制为 $T'$ 得到 $b': M \times N \to T'$。验证 $(T', b')$ 也满足泛性质后，由 @prp-tp-uniqueness 得诱导同构 $f': T' \to T$ 是满射；由于 $f' \circ b' = b$，在 $T'$ 的像为 $T$，而另一方面显然有 $f'(b'(m, n)) = b(m, n)$ 即 $f'$ 为包含映射，故 $T' = T$。
+:::
+
+::: {#exm-tp-free-rk}
+## 自由模 $R^k \otimes_R R^k$ 的生成元
+设 $e_1, \dots, e_k$ 为 $R^k$ 的标准基。由 @thm-tp-spanning ，$R$-模 $R^k \otimes_R R^k$ 由 $k^2$ 个基本张量 $e_i \otimes e_j$ 线性生成。（原文指出随后在定理 4.9 将证明它们实际上构成一组**基**，从而与 @sec-tp-intro 中向量空间基于基的定义一致。）
+:::
+
+::: {#thm-tp-zero}
+## 零元素法则
+在 $M \otimes_R N$ 中，对任意 $m \in M, n \in N$，均有 $m \otimes 0 = 0$ 与 $0 \otimes n = 0$。
+:::
+
+::: {.proof}
+固定 $m$，由于 $m \otimes n$ 关于 $n$ 是加法的，有 $m \otimes 0 = m \otimes (0 + 0) = m \otimes 0 + m \otimes 0$。两边减去 $m \otimes 0$ 即得 $m \otimes 0 = 0$。同理可证 $0 \otimes n = 0$。
+:::
+
+::: {#exm-tp-q-tensor-a}
+## 有限阿贝尔群与 $\mathbb{Q}$ 的张量积坍缩
+若 $A$ 是有限阿贝尔群，则 $\mathbb{Q} \otimes_{\mathbb{Z}} A = 0$。事实上，每个基本张量都为 $0$：对任意 $a \in A$，存在正整数 $n$ 使得 $na = 0$，于是对任意 $r \in \mathbb{Q}$，
+
+$$
+r \otimes a = n\!\left(\frac{r}{n}\right) \otimes a = \frac{r}{n} \otimes na = \frac{r}{n} \otimes 0 = 0 .
+$$
+
+例如在 $\mathbb{Q} \otimes_{\mathbb{Z}} \mathbb{Z}/7\mathbb{Z}$ 中有 $(1/3) \otimes (5 \bmod 7) = 0$——可见 **$m \otimes n = 0$ 并不意味着 $m = 0$ 或 $n = 0$**。
+
+此外，上述证明并未用到 $A$ 的有限性，仅用到「$A$ 中每个元素都有有限阶」。因此同样有 $\mathbb{Q} \otimes_{\mathbb{Z}} (\mathbb{Q}/\mathbb{Z}) = 0$ 以及 $(\mathbb{Q}/\mathbb{Z}) \otimes_{\mathbb{Z}} (\mathbb{Q}/\mathbb{Z}) = 0$。
+:::
+
+::: {.callout-warning title="常见陷阱：不能在基本张量上任意定义线性映射"}
+由于基本张量加法生成 $M \otimes_R N$，从 $M \otimes_R N$ 出发的任何线性映射确由其在基本张量上的取值唯一决定。**但是，基本张量与基向量有本质区别：基本张量之间满足大量线性关系，并非线性无关。** 因此不能随意指派 $m \otimes n$ 的像来构造映射。例如，试图定义 $M \otimes_R M \to M$ 为 $m \otimes m' \mapsto m + m'$ 或 $m \otimes m' \mapsto m$ 都是无意义的，因为 $m \otimes m' = (-m) \otimes (-m')$，而通常 $m + m' \neq -m - m'$ 且 $m \neq -m$。
+
+**构造从 $M \otimes_R N$ 出发的线性映射的唯一可靠方法是使用泛性质**：先构造从 $M \times N$ 出发的良定义双线性映射，再由泛性质自动得到对应的线性映射。
+:::
+
+### 多重张量积与张量幂 {#sec-tp-k-fold}
+
+给定 $k$ 个 $R$-模 $M_1, \dots, M_k$，存在对 $k$-多重线性映射具有泛性质的 $R$-模 $M_1 \otimes_R \dots \otimes_R M_k$ 及典范 $k$-多重线性映射 $\otimes: M_1 \times \dots \times M_k \to M_1 \otimes_R \dots \otimes_R M_k$，使得任意 $k$-多重线性映射 $M_1 \times \dots \times M_k \to P$ 均唯一地分解为 $\otimes$ 与一个线性映射 $M_1 \otimes_R \dots \otimes_R M_k \to P$ 的复合（如 @fig-tp-k-fold 所示）。
+
+```{mermaid}
+%%| label: fig-tp-k-fold
+%%| fig-cap: "k 重张量积的泛映射性质"
+flowchart LR
+    M["M_1 × ... × M_k"]
+    T["M_1 ⊗_R ... ⊗_R M_k"]
+    P["P"]
+    M -->|"⊗"| T
+    M -->|"k-多重线性"| P
+    T -.->|"∃! 线性"| P
+```
+
+该 $k$ 重张量积既可直接构造成 $F_R(M_1 \times \dots \times M_k)$ 的商模，也可逐对迭代构造为
+
+$$
+(\cdots((M_1 \otimes_R M_2) \otimes_R M_3) \cdots) \otimes_R M_k .
+$$
+
+二者满足相同的泛性质，因而在兼容典范 $k$-多重线性映射的意义下存在唯一同构。它由所有基本张量 $m_1 \otimes \dots \otimes m_k$ 加法生成。重要特例是单个 $R$-模 $M$ 的**张量幂 (tensor power)** $M^{\otimes k}$：
+
+$$
+M^{\otimes 0} = R \quad (\text{约定，类比 } a^0 = 1), \qquad M^{\otimes 1} = M, \qquad M^{\otimes 2} = M \otimes_R M, \qquad M^{\otimes 3} = M \otimes_R M \otimes_R M, \ \dots
+$$
+
+### 初学者常见问题解答 {#sec-tp-faq}
+
+原文第 12–13 页以问答形式厘清了七个最常见的问题（点击可展开解答）：
+
+::: {.callout-tip collapse="true" title="问题 (1)：$m \otimes n$ 究竟是什么？"}
+严格而言，$m \otimes n$ 是 $(m, n) \in M \times N$ 在典范双线性映射 $\otimes: M \times N \to M \otimes_R N$ 下的像。在实践中更贴切的理解是：$m \otimes n$ 是 $M \otimes_R N$ 中的这样一个元素，对任意双线性映射 $B: M \times N \to P$，与之对应的线性映射 $L: M \otimes_R N \to P$ 在 $m \otimes n$ 处恰好取值 $B(m, n)$。
+:::
+
+::: {.callout-tip collapse="true" title="问题 (2)：$m \otimes n = 0$ 意味着什么？"}
+**$m \otimes n = 0$ 当且仅当从 $M \times N$ 出发的每一个双线性映射在 $(m, n)$ 处均取值为 $0$。**
+
+- ($\Rightarrow$) 若 $m \otimes n = 0$，则对任意双线性映射 $B: M \times N \to P$ 及诱导线性映射 $L$，有 $B(m, n) = L(m \otimes n) = L(0) = 0$。
+- ($\Leftarrow$) 典范双线性映射 $\otimes: M \times N \to M \otimes_R N$ 本身就是一个双线性映射，若所有双线性映射在 $(m, n)$ 处为 $0$，则 $m \otimes n = 0$。
+
+**实用技巧**：要证明某个基本张量 $m \otimes n \neq 0$，只需构造一个双线性映射 $B$ 使得 $B(m, n) \neq 0$ 即可。这一判别法同样推广到 $k$ 重张量积中的 $m_1 \otimes \dots \otimes m_k = 0$。
+:::
+
+::: {.callout-tip collapse="true" title="问题 (3)：$M \otimes_R N = 0$ 意味着什么？"}
+**$M \otimes_R N = 0$ 当且仅当从 $M \times N$ 出发（到任意 $R$-模）的每一个双线性映射均恒为零。**
+
+证明思路与问题 (2) 类似：若 $M \otimes_R N = 0$，所有 $m \otimes n = 0$，故所有双线性映射恒为 $0$；反之，若所有双线性映射恒为 $0$，则典范双线性映射 $\otimes$ 恒为 $0$，故全体基本张量为 $0$，从而其生成模 $M \otimes_R N = 0$。
+
+由此可重新验证 @exm-tp-q-tensor-a ：对任意 $\mathbb{Z}$-双线性映射 $B: \mathbb{Q} \times A \to P$，若 $na = 0$（$n \ge 1$），则 $B(r, a) = B(n(r/n), a) = B(r/n, na) = B(r/n, 0) = 0$。反之，要证 $M \otimes_R N \neq 0$，只需找到一个不恒为零的双线性映射。
+:::
+
+::: {.callout-tip collapse="true" title="问题 (4)：$\sum_{i=1}^k m_i \otimes n_i = \sum_{j=1}^\ell m'_j \otimes n'_j$ 意味着什么？"}
+**该等式成立，当且仅当对从 $M \times N$ 出发的一切双线性映射 $B$，均有 $\sum_{i=1}^k B(m_i, n_i) = \sum_{j=1}^\ell B(m'_j, n'_j)$。**
+
+特别地，$\sum_{i=1}^k m_i \otimes n_i = 0$ 当且仅当对一切双线性映射 $B$ 均有 $\sum_{i=1}^k B(m_i, n_i) = 0$。论证路径与问题 (2)、(3) 完全一致。
+:::
+
+::: {.callout-tip collapse="true" title="问题 (5)：张量积如何让双线性映射「看起来像」线性映射？"}
+对双线性映射 $B: M \times N \to P$ 及其对应的线性映射 $L: M \otimes_R N \to P$，@eq-tp-bilin-1 与 @eq-tp-bilin-2 分别转化为：
+
+$$
+\begin{aligned}
+L((m_1 + m_2) \otimes n) &= L(m_1 \otimes n) + L(m_2 \otimes n), & L((rm) \otimes n) &= rL(m \otimes n), \\
+L(m \otimes (n_1 + n_2)) &= L(m \otimes n_1) + L(m \otimes n_2), & L(m \otimes (rn)) &= rL(m \otimes n) .
+\end{aligned}
+$$
+
+结合 @eq-tp-distrib 与 @eq-tp-scalar，上述四式正是线性条件 $L(t + t') = L(t) + L(t')$ 与 $L(rt) = rL(t)$ 在基本张量上的特例。
+:::
+
+::: {.callout-tip collapse="true" title="问题 (6)：数学之外哪里会出现张量积？"}
+在物理与工程中，张量广泛出现于应力、弹性力学、电磁学、度量与扩散磁共振成像 (diffusion MRI) 等领域，表现为坐标变换下按多重线性方式变换的量。
+:::
+
+::: {.callout-tip collapse="true" title="问题 (7)：有办法把张量积「画出来」吗？"}
+不存在像「箭头之于向量」那样简单的几何图像。正如原文引述 Cathy O'Neil 与 Johan de Jong 的心得：学习张量积的直觉并非来自某个神奇的画面，而是来自你能证明的基本引理与具体例子。
+:::
+
+::: {#rem-tp-whitney}
+## 关于 Whitney 的历史注记
+在向量空间之外首次定义张量积的 Hassler Whitney（1938）将阿贝尔群 $A, B$ 称为关于 $C$ 的「group pair」（若存在 $\mathbb{Z}$-双线性映射 $A \times B \to C$），并指出任何 group pair 均可由一个同态 $A \otimes_{\mathbb{Z}} B \to C$ 定义。因此用泛性质刻画 $\otimes_{\mathbb{Z}}$ 的思想实质上归功于 Whitney。
+:::

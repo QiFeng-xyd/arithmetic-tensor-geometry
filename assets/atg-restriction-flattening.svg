@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 242" width="780" height="242">
+
+  <style>
+    .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; }
+    .div { stroke: #e2e8f0; stroke-width: 1.2; }
+    .leg { stroke: #334155; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+    .leg-red-dash { stroke: #dc2626; stroke-width: 2; stroke-dasharray: 5,4; fill: none; }
+    .dash { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 4,3; fill: #ffffff; fill-opacity: 0.45; }
+    .node { fill: #c7d2fe; stroke: #3730a3; stroke-width: 1.8; }
+    .node-green { fill: #bbf7d0; stroke: #166534; stroke-width: 1.8; }
+    .node-amber { fill: #fde68a; stroke: #92400e; stroke-width: 1.8; }
+    .lbl { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 16px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .lbl-sm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 13px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .lbl-rm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 13.5px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .sym { font-family: "Times New Roman", Georgia, serif; font-size: 20px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .tag { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #475569; text-anchor: middle; }
+    .tag-red { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #dc2626; text-anchor: middle; }
+    .cap { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; fill: #334155; text-anchor: middle; }
+    .cap-sub { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #64748b; text-anchor: middle; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="778" height="240" rx="10" />
+
+  <!-- Panel (a): Restriction X <= Y -->
+  <!-- Left side: Y with local matrices A1, A2, A3 on its 3 legs -->
+  <line class="leg" x1="126" y1="108" x2="126" y2="26"/>
+  <line class="leg" x1="126" y1="108" x2="48" y2="156"/>
+  <line class="leg" x1="126" y1="108" x2="204" y2="156"/>
+
+  <!-- Central tensor Y -->
+  <circle class="node-amber" cx="126" cy="108" r="18"/>
+  <text class="lbl" x="126" y="108">Y</text>
+
+  <!-- Local matrices A1, A2, A3 -->
+  <rect class="node" x="109" y="42" width="34" height="24" rx="5"/>
+  <text class="lbl-sm" x="126" y="54">A₁</text>
+
+  <rect class="node" x="160" y="128" width="34" height="24" rx="5"/>
+  <text class="lbl-sm" x="177" y="140">A₂</text>
+
+  <rect class="node" x="58" y="128" width="34" height="24" rx="5"/>
+  <text class="lbl-sm" x="75" y="140">A₃</text>
+
+  <text class="tag-red" x="126" y="176">严禁跨站点连线（仅局域接矩阵）</text>
+
+  <!-- Equals sign -->
+  <text class="sym" x="242" y="108">=</text>
+
+  <!-- Right side: Resulting tensor X -->
+  <line class="leg" x1="322" y1="108" x2="322" y2="48"/>
+  <line class="leg" x1="322" y1="108" x2="270" y2="142"/>
+  <line class="leg" x1="322" y1="108" x2="374" y2="142"/>
+  <circle class="node-green" cx="322" cy="108" r="18"/>
+  <text class="lbl" x="322" y="108">X</text>
+
+  <text class="cap" x="202" y="206">(a) 张量限制 X ≤ Y：X = (A₁ ⊗ A₂ ⊗ A₃) Y</text>
+  <text class="cap-sub" x="202" y="224">特别地，若 Y = ⟨r⟩（三叉复制点），即表示张量秩 R(X) ≤ r</text>
+
+  <!-- Divider -->
+  <line class="div" x1="406" y1="18" x2="406" y2="226"/>
+
+  <!-- Panel (b): Flattening rank monotonicity across cut {1} | {2,3} -->
+  <!-- Dashed box grouping A2 and A3 as A2 ⊗ A3 -->
+  <rect class="dash" x="634" y="46" width="66" height="106" rx="10"/>
+  <text class="lbl-sm" x="667" y="34">A₂ ⊗ A₃</text>
+
+  <!-- Wires across the bisection -->
+  <line class="leg" x1="436" y1="99" x2="556" y2="99"/>
+  <path class="leg" d="M 574 92 L 642 74 L 728 74"/>
+  <path class="leg" d="M 574 106 L 642 124 L 728 124"/>
+
+  <!-- Left local matrix A1 -->
+  <rect class="node" x="466" y="84" width="36" height="30" rx="5"/>
+  <text class="lbl-sm" x="484" y="99">A₁</text>
+
+  <!-- Central tensor Y viewed as flattened matrix M_Y -->
+  <rect class="node-amber" x="546" y="81" width="38" height="36" rx="6"/>
+  <text class="lbl" x="565" y="99">Y</text>
+
+  <!-- Right local matrices A2, A3 -->
+  <rect class="node" x="649" y="59" width="36" height="28" rx="5"/>
+  <text class="lbl-sm" x="667" y="73">A₂</text>
+  <rect class="node" x="649" y="111" width="36" height="28" rx="5"/>
+  <text class="lbl-sm" x="667" y="125">A₃</text>
+
+  <!-- Red dashed cut line indicating bisection {1} | {2,3} -->
+  <line class="leg-red-dash" x1="524" y1="36" x2="524" y2="156"/>
+  <text class="tag-red" x="524" y="26">二分切口 {1} | {2,3}</text>
+
+  <!-- Monotonicity formula -->
+  <text class="lbl-rm" x="592" y="176" style="font-size:12.5px;">M_X = A₁ M_Y (A₂ ⊗ A₃)ᵀ  ⇒  rank(M_X) ≤ rank(M_Y)</text>
+
+  <text class="cap" x="592" y="206">(b) 展平秩（Flattening Rank）在限制下单调不增</text>
+  <text class="cap-sub" x="592" y="224">沿切口将张量展平为矩阵后，限制等价于矩阵左右各乘一个矩阵</text>
+
+</svg>

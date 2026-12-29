@@ -1,0 +1,607 @@
+# 张量网络 {#sec-tensor-networks}
+::: {.chapter-meta}
+来源：Jacob C. Bridgeman & Christopher T. Chubb，《*Hand-waving and Interpretive Dance: An Introductory Course on Tensor Networks*》（第 1 讲：Introduction to Tensor Network Notation，第 4–11 页）
+:::
+
+**全局约定**：本讲默认在复数域 $\mathbb{C}$ 上讨论有限维张量；一个维数为 $d_1 \times \dots \times d_r$ 的 $r$ 阶张量视为 $\mathbb{C}^{d_1 \times \dots \times d_r}$ 中的元素。原文按物理与量子信息文献的习惯将张量的指标个数称为 **rank**（阶），并在讨论矩阵低秩逼近时特意写作 **matrix-rank**（矩阵秩）以示区分；为与前文代数语境兼容，本笔记将指标个数译作**阶 (rank / order)**，将矩阵的秩明确写作**矩阵秩 (matrix-rank)**。
+
+张量网络之所以在多体物理、量子信息与数值线性代数中极为有效，首要原因在于其直观透明的**张量网络记号 (tensor network notation, TNN)**。借助图形语言，复杂张量表达式的结构一目了然；许多研究对象（特别是量子多体态）的整体性质，甚至可以直接从描述它们所需的网络拓扑结构中读出。
+
+从形式上看，张量网络记号可视为 **Einstein 求和约定 (Einstein summation notation)** 的图形化推广。本章从张量与基本张量运算出发，依次建立张量网络的定义、缩并顺序（bubbling）的代价分析，以及一般张量网络缩并的计算复杂性结论。
+
+## 张量与图形表示 {#sec-tn-tensors}
+
+### 张量的阶与维数 {#sec-tn-rank}
+
+张量是向量与矩阵的直接推广：
+
+- $d$ 维向量是 $\mathbb{C}^d$ 中的元素（$1$ 阶张量）；
+- $n \times m$ 矩阵是 $\mathbb{C}^{n \times m}$ 中的元素（$2$ 阶张量）；
+- 一般地，维数为 $d_1 \times \dots \times d_r$ 的 **$r$ 阶张量 (rank-$r$ tensor)** 是 $\mathbb{C}^{d_1 \times \dots \times d_r}$ 中的元素。
+
+由此，标量、向量和矩阵分别是 $0$ 阶、$1$ 阶和 $2$ 阶张量。
+
+在张量网络记号中，单个张量用一个**几何图形**表示，从图形伸出的每一条**腿 (leg)** 对应张量的一个指标（类似于 Einstein 记号中的上下标）。例如，一个 $4$ 阶张量 $R^\rho_{\ \sigma\mu\nu}$ 可画作一个带四条腿的节点（见 @fig-tn-tensors）。
+
+![标量、向量、矩阵与 4 阶张量 $R^\rho_{\ \sigma\mu\nu}$ 的张量网络图形表示（对应原文式 (1.1)）](assets/tn-tensors.svg){#fig-tn-tensors}
+
+### 腿的方向、形状与复共轭约定 {#sec-tn-conventions}
+
+在一般张量网络中，节点所用的几何形状以及各条腿的朝向并**不带有特殊含义**。但在特定语境下，引入额外约定往往能显著提高表达的清晰度：
+
+1. **希尔伯特空间与对偶空间（右矢与左矢）**：在表示量子态时，常以腿的朝向区分对应向量属于希尔伯特空间（右矢，ket）还是其对偶空间（左矢，bra）。遵循此约定可直观地禁止非法缩并（例如两个右矢直接相连）。这与广义相对论或量子场论中 Einstein / Penrose 记号（TNN 的一种特例）用上标与下标区分逆变 (contravariant) 与协变 (covariant) 指标完全类比。
+2. **复共轭 (complex conjugation)**：与广义相对论不同，量子力学是复数理论，因此必须谨慎追踪复共轭。常见做法有两种：
+   - 直接在节点标签上显式注明（如 $A^*$ 或 $\bar{A}$）；
+   - 采用几何翻转约定，例如将整个网络上下翻转（互换向上与向下的腿）隐式表示取复共轭。
+
+::: {.callout-note title="术语对照：阶 (order/rank) 与矩阵秩 (matrix-rank)"}
+基本张量 $v \otimes w$ 对应矩阵秩为 $1$ 的矩阵，一般张量所需的最少基本张量个数称为代数意义下的张量秩 (tensor rank)。而在本讲的物理文献语境中，rank 一词通常指**指标个数（阶数）**。阅读文献时务必通过上下文区分二者：例如后文 @thm-tn-eckart-young 中将矩阵的秩专门称作 matrix-rank。
+:::
+
+## 基本张量运算 {#sec-tn-ops}
+
+张量网络记号的核心优势在于表示由多个张量组合而成的复合张量。最核心的两种基本运算是**张量积 (tensor product)** 与**迹 (trace)**，二者组合即得最常用的**缩并 (contraction)**；此外，还可以通过**指标合并与拆分 (grouping and splitting)** 灵活改变张量的阶数。
+
+### 张量积 {#sec-tn-product}
+
+张量积是向量外积 (outer product) 的推广。两个张量 $A \in \mathbb{C}^{d_1 \times \dots \times d_r}$ 与 $B \in \mathbb{C}^{d'_1 \times \dots \times d'_s}$ 的张量积 $A \otimes B$ 是一个 $(r+s)$ 阶张量，其在给定指标组合上的分量为两个组分张量对应分量的乘积：
+
+$$
+[A \otimes B]_{i_1,\dots,i_r,j_1,\dots,j_s} := A_{i_1,\dots,i_r} \cdot B_{j_1,\dots,j_s} .
+$$ {#eq-tn-product}
+
+在图形上，张量积只需将两个张量**并置 (placed next to each other)** 即可，如 @fig-tn-ops (a) 所示。因此，一个包含若干互不相连连通分支的张量网络，其值等于各分支对应张量值的乘积。
+
+取 $u=(1,2)\in\mathbb{C}^2$，$v=(3,4,5)\in\mathbb{C}^3$。按式 @eq-tn-product，$(u\otimes v)_{ij}=u_i v_j$，于是它是一个 $2\times 3$ 矩阵：
+
+$$
+u\otimes v=\begin{pmatrix}1\cdot3 & 1\cdot4 & 1\cdot5\\ 2\cdot3 & 2\cdot4 & 2\cdot5\end{pmatrix}
+=\begin{pmatrix}3&4&5\\ 6&8&10\end{pmatrix}.
+$$
+取 $M=\begin{pmatrix}1&2\\3&4\end{pmatrix}$、$w=(0,1)$，则 $M\otimes w$ 是 $2\times2\times2$ 的 3 阶张量，$(M\otimes w)_{abc}=M_{ab}\,w_c$。固定第三个指标 $c$ 后看切片：
+
+$$c=0:\ \begin{pmatrix}0&0\\0&0\end{pmatrix},\qquad c=1:\ \begin{pmatrix}1&2\\3&4\end{pmatrix}.$$
+### 偏迹与迹的循环不变性 {#sec-tn-trace}
+
+给定一个 $r$ 阶张量 $A$，若其第 $x$ 个指标与第 $y$ 个指标具有相同维数（$d_x = d_y$），则对这两个指标取**偏迹 (partial trace)** 定义为对共同指标求和：
+
+$$
+[\operatorname{Tr}_{x,y} A]_{i_1,\dots,i_{x-1},i_{x+1},\dots,i_{y-1},i_{y+1},\dots,i_r} = \sum_{\alpha=1}^{d_x} A_{i_1,\dots,i_{x-1},\alpha,i_{x+1},\dots,i_{y-1},\alpha,i_{y+1},\dots,i_r} .
+$$ {#eq-tn-trace}
+
+与 Einstein 记号一样，张量网络记号中的求和是隐式的：只需将对应的两条腿**连接成环**（见 @fig-tn-ops (b)）。相比 Einstein 记号，TNN 的一大优势在于**无需为被求和的哑指标命名**，从而避免在大型网络中出现冗长混乱的下标字母。
+
+![三种基本张量运算的图形表示：(a) 张量积（式 (1.3)）；(b) 偏迹（式 (1.5)）；(c) 两个 3 阶张量的双腿缩并（式 (1.7)）](assets/tn-ops.svg){#fig-tn-ops}
+- **选两条维数相同的腿** $x,y$：必须先有 $d_x=d_y$，它们才能共用同一个 $\alpha$。
+- **让两个指标取同一个值 $\alpha$，再对所有 $\alpha$ 求和**：也就是只沿着这两个指标的“对角线”取值并求和，而不是对所有 $i_x,i_y$ 两两组合求和。
+- **其余 $r-2$ 个指标原样保留**：输出的阶数从 $r$ 降到 $r-2$
+
+> 固定其余所有下标的取值，剩下那两个指标就组成一个 $d_x \times d_y$ 矩阵；偏迹就是对这个矩阵取普通迹。
+
+$r=2$：$A$ 本身就是矩阵，$\operatorname{Tr}_{1,2} A=\sum_\alpha A_{\alpha\alpha}$，就是普通迹，输出是标量。
+$r=3$：把 $A_{ijk}$ 按最后一个指标切成若干矩阵 $A^{(k)}$，则  
+    
+$$\big[\operatorname{Tr}_{1,2}A\big]_k=\sum_\alpha A_{\alpha\alpha k}=\operatorname{Tr}\big(A^{(k)}\big).$$
+    
+三阶$2\times 2\times 3$ 张量，三片矩阵分别为
+    
+$$\begin{pmatrix}1&2\\3&4\end{pmatrix},\quad
+\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+\begin{pmatrix}2&0\\0&2\end{pmatrix}$$
+    
+则 $\operatorname{Tr}_{1,2} A=(1,\,0,\,2) + (4,\,0,\,2) = (5,\,0,\,4)$。
+
+借助图形记号，许多代数恒等式几乎不证自明。以矩阵迹的**循环不变性 (cyclic property)** $\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$ 为例：在网络图中将矩阵 $B$ 沿着闭合回路滑到另一侧（仅改变张量在平面上的摆放位置，不改变图的连接拓扑，注意翻转经过上方时对应转置 $B^\top$），即可直接看出等式成立（见 @fig-tn-trace-cyclic）。尽管矩阵情形本身较为初等，但在高阶张量网络中，类似的拓扑变形往往比纯指标推演清晰得多。
+
+![利用张量网络记号直观证明迹的循环不变性 $\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$（对应原文式 (1.6)）](assets/tn-trace-cyclic.svg){#fig-tn-trace-cyclic}
+
+### 缩并 {#sec-tn-contraction}
+
+**缩并 (contraction)** 是张量网络中最常用的运算，它本质上是**先做张量积，再对分别来自两个张量的配对指标取迹**。例如，将两个 $3$ 阶张量的两对指标相连缩并，即得到一个 $2$ 阶张量（见 @fig-tn-ops (c)）：
+
+$$
+C_{a,b} = \sum_{i,j} A_{a,i,j} B_{i,j,b} .
+$$ {#eq-tn-contraction}
+
+线性代数中最熟悉的运算全都是缩并的特例。
+
+设 $A$ 是 $2\times 2\times 2$ 张量 $A_{a,i,j}$，按 $a$ 切片为
+
+$$
+A_0=\begin{pmatrix}1&2\\3&4\end{pmatrix},\qquad
+A_1=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+$$
+
+$B$ 是 $2\times 2\times 2$ 张量 $B_{i,j,b}$，按 $b$ 切片为
+
+$$
+B_0=\begin{pmatrix}1&0\\0&1\end{pmatrix},\qquad
+B_1=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+$$
+
+缩并对 $(i,j)$：
+
+$$
+C_{a,b}=\sum_{i,j=0}^{1}A_{a,i,j}\,B_{i,j,b}
+\quad\Longrightarrow\quad
+C=\begin{pmatrix}5&5\\0&2\end{pmatrix}.
+$$
+
+常规记号、Einstein 记号与张量网络记号的对应关系汇总于 @tbl-tn-common-ops。
+
+| 运算名称 | 常规记号 | Einstein 记号 | 张量网络图形描述 |
+| :--- | :--- | :--- | :--- |
+| 向量内积 | $\langle \vec{x}, \vec{y} \rangle$ | $x_\alpha y^\alpha$ | 两个 $1$ 阶节点 $x$ 与 $y$ 各自的唯一腿相连（无外腿，得标量） |
+| 矩阵-向量乘法 | $M\vec{v}$ | $M^\alpha_{\ \beta} v^\beta$ | $2$ 阶节点 $M$ 的右腿与 $1$ 阶节点 $v$ 的腿相连（剩 $1$ 条左外腿） |
+| 矩阵-矩阵乘法 | $AB$ | $A^\alpha_{\ \beta} B^\beta_{\ \gamma}$ | $2$ 阶节点 $A$ 的右腿与 $2$ 阶节点 $B$ 的左腿相连（剩左右两条外腿） |
+| 矩阵的迹 | $\operatorname{Tr}(X)$ | $X^\alpha_{\ \alpha}$ | $2$ 阶节点 $X$ 的左右两条腿自连成环（无外腿，得标量） |
+
+: 常见线性代数运算在常规记号、Einstein 记号与张量网络记号下的对照（对应原文第 5 页表格） {#tbl-tn-common-ops}
+
+### 指标合并、拆分与高阶奇异值分解 {#sec-tn-grouping-svd}
+
+在张量网络研究中，「阶」是一个相当灵活的概念。只要总维数相等（即 $\prod_{i=1}^n a_i = \prod_{j=1}^m b_j$），张量空间 $\mathbb{C}^{a_1 \times \dots \times a_n}$ 与 $\mathbb{C}^{b_1 \times \dots \times b_m}$ 作为向量空间彼此同构。因此，我们可以自由地**合并 (group)** 或**拆分 (split)** 指标，以降低或提高张量的阶数，从而将原本仅对向量和矩阵定义的概念与算法无缝推广到任意高阶张量。
+
+#### 将一般缩并化归为矩阵乘法
+
+考察任意两个张量的缩并：若将「参与缩并的指标」合并为一条粗腿，同时将每个张量「未参与缩并的指标」也各自合并为一条粗腿，则一般张量缩并立刻化归为标准的**矩阵乘法**（见 @fig-tn-group-svd (a)）。这一化归不仅在教学上直观易懂，更直接对应现代数值张量计算库的底层实现方式——通过重排 (transpose/reshape) 将缩并转化为高度优化的矩阵乘法（如 BLAS/GEMM）。
+
+![(a) 通过指标合并将一般张量缩并化为矩阵乘法（式 (1.8)）；(b) 跨二分的高阶张量奇异值分解（式 (1.12)）](assets/tn-group-svd.svg){#fig-tn-group-svd}
+
+由于基的选取具有自由度，合并与拆分的具体映射并非唯一。量子信息中通常隐式采用**张量积基 (tensor product basis)** 约定：例如记号 $|0\rangle \otimes |1\rangle \equiv |01\rangle$ 实际上省略了一次指标合并——左端的真张量积是一个 $2 \times 2$ 矩阵，而右端是一个 $4$ 维向量。换言之，量子信息中常说的「张量积」往往是指 **Kronecker 积**，即真张量积后紧接一次指标合并。
+
+具体实现上，可采用高维推广的**列主序 (column-major ordering)** 指标映射。对一个 $(n+m)$ 阶张量 $T$，将其前 $n$ 个指标与后 $m$ 个指标分别合并，构造矩阵
+
+$$
+T_{I,J} := T_{i_1,\dots,i_n; j_1,\dots,j_m},
+$$ {#eq-tn-grouping}
+
+其中复合指标 $I, J$ 定义为（设各指标从 $0$ 开始编号，$d^{(i)}_x$ 与 $d^{(j)}_x$ 分别为相应指标的维数）
+
+$$
+\begin{aligned}
+I &:= i_1 + d^{(i)}_1 \cdot i_2 + d^{(i)}_1 d^{(i)}_2 \cdot i_3 + \dots + d^{(i)}_1 \cdots d^{(i)}_{n-1} \cdot i_n, \\
+J &:= j_1 + d^{(j)}_1 \cdot j_2 + d^{(j)}_1 d^{(j)}_2 \cdot j_3 + \dots + d^{(j)}_1 \cdots d^{(j)}_{m-1} \cdot j_m .
+\end{aligned}
+$$ {#eq-tn-col-major}
+
+#### 跨二分的高阶奇异值分解 (SVD)
+
+一旦将张量的指标划分为两个互不相交的子集——称为张量的一个**二分 (bisection)**——并按 @eq-tn-grouping 合并为矩阵 $T_{I,J}$，便可对其执行标准矩阵奇异值分解 $T_{I,J} = \sum_\alpha U_{I,\alpha} S_{\alpha,\alpha} \bar{V}_{J,\alpha}$，再将复合指标 $I, J$ 拆分回原始指标，即得高阶张量的奇异值分解：
+
+$$
+T_{i_1,\dots,i_n; j_1,\dots,j_m} = \sum_\alpha U_{i_1,\dots,i_n,\alpha} S_{\alpha,\alpha} \bar{V}_{j_1,\dots,j_m,\alpha} .
+$$ {#eq-tn-svd}
+
+只要合并与拆分采用一致的映射规则，整体分解结果与具体的编号方案无关，因此通常在图形中将合并与拆分保持隐式，如 @fig-tn-group-svd (b) 所示。其中 $U$ 与 $V$ 关于所指明的二分满足**等距性 (isometry)**：
+
+$$
+U^\dagger U = V^\dagger V = I,
+$$ {#eq-tn-isometry}
+
+而记号 $V^\dagger$ 中的共轭转置同样是相对于该二分而言的（以与常规矩阵记号 $T = USV^\dagger$ 保持一致）。
+
+::: {#thm-tn-eckart-young}
+## Eckart–Young–Mirsky 定理（原文 Aside 1：为何如此重视 SVD？）
+设矩阵 $X$ 的奇异值分解为 $X = USV^\dagger$。将 $S$ 中除最大的 $k$ 个奇异值之外的其余奇异值全部置零，得到矩阵秩至多为 $k$ 的**截断 (trimmed)** 矩阵 $X^{(k)} = U S^{(k)} V^\dagger$。则对任意矩阵秩不超过 $k$ 的矩阵 $Y$，在 Frobenius 范数下均有
+
+$$
+\lVert X - X^{(k)} \rVert_F \le \lVert X - Y \rVert_F .
+$$ {#eq-tn-eckart-young}
+
+该结果最初由 Eckart 与 Young (1936) 对 Frobenius 范数证明；Mirsky (1960) 进一步将其推广至**所有酉不变范数 (unitarily invariant norms)**。
+:::
+
+::: {.callout-note title="物理动机：低秩逼近与截断 (trim)"}
+张量网络在量子信息中的核心用途之一，是在维度随粒子数指数爆炸的希尔伯特空间中，高效表示那些具有物理意义的极小角落（例如低纠缠态）。这一思想的数学支柱正是**低矩阵秩逼近**。Eckart–Young–Mirsky 定理保证了：在给定允许的矩阵秩（即键维数）$k$ 下，直接截断最小奇异值所得到的 $X^{(k)}$ 是最优逼近。后文中凡出现 **trim（截断）** 一词，均指这种基于 SVD 的低秩逼近方法。
+:::
+
+## 张量网络的定义 {#sec-tn-definition}
+
+综合前述张量积、偏迹与缩并运算，我们可以给出张量网络的统一定义。
+
+::: {#def-tn-network}
+## 张量网络 (Tensor Network)
+一个**张量网络**是一张图，用于指明如何将若干组分张量组合成一个单一的复合张量：
+
+1. 复合张量的**阶数**等于图中未配对的**外部腿 (unmatched / external legs)** 的数量；
+2. 复合张量在任意一组外部指标取值下的**分量值**，等于所有组分张量值的乘积对一切与缩并拓扑相容的**内部指标 (internal indices)** 取值求和。
+:::
+
+以 @fig-tn-network-def 的一般网络为例：设网络包含 $5$ 个张量 $T^{(1)}, \dots, T^{(5)}$，共有 $2$ 条外部腿 $i, j$ 以及 $7$ 条内部缩并边 $\alpha, \beta, \gamma, \delta, \epsilon, \zeta, \eta$，则该网络定义了一个 $2$ 阶复合张量 $M_{i,j}$：
+
+$$
+M_{i,j} := \sum_{\alpha,\beta,\gamma,\delta,\epsilon,\zeta,\eta} T^{(1)}_{i,\alpha,\beta,\gamma} \, T^{(2)}_{\alpha,\delta} \, T^{(3)}_{\beta,\delta,\epsilon} \, T^{(4)}_{\gamma,\epsilon,\zeta,\eta,j} \, T^{(5)}_{\zeta,\eta} .
+$$ {#eq-tn-generic}
+
+![一般张量网络的定义示例：左侧为 5 节点张量网络，中间为其所定义的 2 阶复合张量 $M_{i,j}$，右侧为按所有内部指标展开的乘积求和](assets/tn-network-def.svg){#fig-tn-network-def}
+
+可见，张量网络图的拓扑唯一决定了最终复合张量的值，而与图中节点的几何排布或实际计算时缩并的先后次序无关。
+
+## 缩并顺序与「吞并」(Bubbling) {#sec-tn-bubbling}
+
+虽然张量网络的数学值与缩并顺序无关，但**缩并顺序会剧烈影响计算的时间复杂度与空间（内存）复杂度**。
+
+一种常见的缩并策略是从单个张量出发，每次选取一个相邻张量与当前保存的中间张量进行缩并，使已缩并区域像气泡一样不断「吞并」其余节点，直至整个网络缩并完毕——这种顺序称为 **bubbling**（吞并）。随着 bubbling 的进行，整张网络逐渐被「吞」进当前保存的那个张量（*stored tensor*），直到只剩最终结果。
+
+::: {.callout-note title="内存代价法则"}
+在缩并过程的任意一步，当前内存中保存的中间张量所需的存储规模，等于**穿过已缩并区域边界的所有腿的维数之乘积**。
+:::
+
+### 梯形网络：优劣缩并顺序的对比 {#sec-tn-ladder}
+
+考察一个长度为 $n$ 的**梯形网络 (ladder network)**：上下两排各 $n$ 个张量（共 $2n$ 个节点），相邻节点之间每条边的维数均为 $d$。用 $n=3$ 的小梯形作例子，对比了两种截然不同的 bubbling 顺序。为便于对照图片，把上排节点从左到右记作 $T_1,\dots,T_n$，下排节点记作 $B_1,\dots,B_n$；边只有竖的梯级 (rung) $T_iB_i$ 和水平的相邻边 $T_iT_{i+1}$、$B_iB_{i+1}$。
+
+每一步都画成上下两行：
+- **上行（虚线轮廓）**：虚线框出的区域 $S$ 是**已被吞并的节点集合**，即已缩并区域（「气泡」）；
+- **下行（红色节点）**：把 $S$ 中所有节点缩并成**一个红色节点**，即此刻保存在内存中的中间张量 $T_S$。
+红色节点的每一条腿恰好对应一条**一端在 $S$ 内、一端在 $S$ 外的边**，也就是穿过已缩并区域边界的键。记这样的边数为 $b(S)$，则 $T_S$ 是 $b(S)$ 阶张量；当所有键维数均为 $d$ 时，
+
+$$
+\#\{\text{存储 } T_S \text{ 所需的标量数}\} = d^{b(S)} .
+$$
+
+可见**控制内存等价于控制气泡的边界长度 $b(S)$**：虚线轮廓切过的边越少，红点的腿越少，当前张量就越小。原文式 (1.18) 直接把穿过边界的边染成红色，正是为了标出「这些边就是中间张量的腿」。
+
+#### 差顺序：沿顶行横扫再折返 {#sec-tn-ladder-bad}
+
+![梯形网络上的**低效** bubbling。上行的虚线框出已吞并区域，下行红色节点是同一时刻保存在内存中的中间张量](assets/tn-bubbling-bad.png){#fig-tn-bubbling-bad}
+
+| 步骤  | 并入的节点 | 红点的腿（与未并入节点之间的边）           | 阶数  |
+| :-: | :---: | :------------------------- | :-: |
+|  1  | $T_1$ | $T_1T_2$、$T_1B_1$          |  2  |
+|  2  | $T_2$ | $T_2T_3$、$T_1B_1$、$T_2B_2$ |  3  |
+|  3  | $T_3$ | $T_1B_1$、$T_2B_2$、$T_3B_3$ |  3  |
+|  4  | $B_3$ | $T_1B_1$、$T_2B_2$、$B_2B_3$ |  3  |
+|  5  | $B_2$ | $T_1B_1$、$B_1B_2$          |  2  |
+|  6  | $B_1$ | 无（标量）                      |  0  |
+
+第 3 步就是代价的峰值：红点吞完整条顶行后，向下带出 $3=n$ 条梯级腿，分别连着 $B_1,B_2,B_3$。（第 4–5 步中红线出现「双线」，表示红点与同一节点之间剩下两条平行腿，它们都是尚未缩并的独立指标。）
+
+推广到长度为 $n$ 的梯形：当顶行刚刚被全部吞并时（缩并走到「中点」时），红点带着 $n$ 条向下的梯级腿，因此
+
+$$
+\operatorname{rank}(T_S) = n, \qquad \#\{\text{entries}\} = d^n .
+$$
+
+原文由此指出：这个中间张量的分量数按 $d^n$ 增长，内存足迹随 $n$ **指数增长**；而缩并规模如此大的张量所需的时间同样是**指数级**，$n$ 较大时完全不可行。注意「爆炸」并不发生在最后一步，而是**缩完顶行的中点**就已经发生：此后沿底行的折返只是把已经付出的指数代价继续传递下去。
+
+#### 优顺序：逐列（逐梯级）吞并 {#sec-tn-ladder-good}
+
+![同一梯形网络上的**高效** bubbling，缩并沿列推进，红点始终至多带 $3$ 条腿](assets/tn-bubbling-good.png){#fig-tn-bubbling-good}
+
+| 步骤  | 并入的节点 | 红点的腿（与未并入节点之间的边）           | 阶数  |
+| :-: | :---: | :------------------------- | :-: |
+|  1  | $T_1$ | $T_1T_2$、$T_1B_1$          |  2  |
+|  2  | $B_1$ | $T_1T_2$、$B_1B_2$          |  2  |
+|  3  | $T_2$ | $T_2T_3$、$T_2B_2$、$B_1B_2$ |  3  |
+|  4  | $B_2$ | $T_2T_3$、$B_2B_3$          |  2  |
+|  5  | $T_3$ | $T_3B_3$、$B_2B_3$          |  2  |
+|  6  | $B_3$ | 无（标量）                      |  0  |
+
+除首、尾两端外，任意时刻的已吞并区域 $S$ 只有两种形状：
+- 若 $S$ 是前 $k$ 整列（$1\le k<n$），边界腿上只有两条水平边 $T_kT_{k+1}$、$B_kB_{k+1}$，故 $b(S)=2$；
+- 若再多吞并下一列的上方节点 $T_{k+1}$（$k+1<n$），边界腿变为 $T_{k+1}T_{k+2}$、$T_{k+1}B_{k+1}$、$B_kB_{k+1}$，故 $b(S)=3$。
+因此整个过程中 $b(S)\le 3$，**与 $n$ 无关**。于是：
+
+- **内存**：中间张量至多 $3$ 阶，仅需 $O(d^3)$ 个标量——**常数**内存，与 $n$ 无关；
+- **时间**：共 $2n$ 步，每步只涉及大小不超过 $d^3$ 的张量，故为 $O(n)$——**线性**时间。
+
+### 二维格点网络与不可避免的指数瓶颈 {#sec-tn-2d-grid}
+
+并非所有网络都存在高效的缩并顺序。典型反例是包含 $n$ 个节点的**二维方格网络 (2D grid)**（原文式 (1.18)）：由于二维晶格的等周性质，无论采用何种 bubbling 顺序，在缩并至约一半节点时，已缩并区域的边界周长必然在 $\Omega(\sqrt{n})$ 量级。于是穿过边界的腿数至少为 $\Omega(\sqrt{n})$，导致中间张量的存储与计算代价普遍呈**指数级 $O(d^{\Omega(\sqrt{n})})$**。
+
+![梯形网络的两种 bubbling 顺序对比以及二维格点网络在缩并中段必然面临的 $\Omega(\sqrt{n})$ 边界瓶颈](assets/tn-bubbling.svg){#fig-tn-bubbling}
+
+此外，单气泡逐个吞并（single bubbling）往往并非最优，**多气泡并行合并 (multibubbling)** 在许多网络上更快。文献 [3] 提供了针对多达 $30$–$40$ 个张量的网络自动寻找最优缩并顺序的算法代码，并与 MATLAB 张量网络缩并包 NCON [4, 5] 对接。
+
+## 张量网络缩并的计算复杂性 {#sec-tn-complexity}
+
+前文表明，某些网络会令特定的 bubbling 策略失效；本节进一步指出，存在来自计算复杂性理论的根本障碍，使得**任何算法都难以高效处理一般张量网络的缩并**。这提醒我们：即便某类张量网络能以极低内存表示量子态，若无法高效操作和缩并，它在作为变分拟设 (ansatz) 时也会受限。
+
+复杂性结论可分为三个层次：
+
+1. **寻找最优缩并顺序是 $\mathsf{NP}$-完全的** [6, 7]：尽管有面向中小规模网络的启发式或精确搜索工具 [3–5]，但对一般图寻找代价最小的缩并树本身是 $\mathsf{NP}$-完全问题。
+2. **一般张量网络的精确缩并是 $\mathsf{\#P}$-完全的** [9, 10]：即使不考虑缩并顺序的选择，精确计算一般张量网络的值在复杂性上等价于计数类难题。
+3. **一般张量网络的近似缩并是 $\mathsf{Post\text{-}BQP}$-难的**：这意味着即便借助量子计算机，一般张量网络的近似缩并也被认为无法高效求解。
+
+### 证明：图顶点 $q$-着色计数归约 {#sec-tn-coloring}
+
+为证明精确缩并的 $\mathsf{\#P}$-困难性，定义两类键维数为 $q$ 的二值张量：
+
+- **相等张量（复制张量）$e$**：当且仅当所有指标取值完全相同时取值为 $1$，否则为 $0$：
+  $$
+  e_{i_1, i_2, \dots, i_k} = \begin{cases} 1, & i_1 = i_2 = \dots = i_k, \\ 0, & \text{其他情形} . \end{cases}
+  $$
+- **不等张量 $n$**：当且仅当所有指标取值两两不同时取值为 $1$，否则为 $0$（在边上为 $2$ 阶张量 $n_{i,j} = 1 - \delta_{i,j}$）：
+  $$
+  n_{i,j} = \begin{cases} 1, & i \neq j, \\ 0, & i = j . \end{cases}
+  $$
+
+给定任意图 $G = (V, E)$，构造如下张量网络（见 @fig-tn-coloring）：
+
+- 在图 $G$ 的每个顶点处放置一个阶数等于该顶点度数的张量 $e$；
+- 在图 $G$ 的每条边中点放置一个 $2$ 阶张量 $n$，并保持原图的连接关系。
+
+![将图 $G$ 的顶点 $q$-着色计数问题归约为由 $e$（相等张量）与 $n$（不等张量）构成的张量网络（对应原文式 (1.19)）](assets/tn-coloring.svg){#fig-tn-coloring}
+
+由构造立见：
+
+- 每个顶点处的 $e$ 张量强制该顶点连出的所有边携带**同一个**颜色值 $c(v) \in \{1, \dots, q\}$；
+- 每条边上的 $n$ 张量强制该边两端的顶点取**不同的**颜色值 $c(u) \neq c(v)$。
+
+因此，网络求和中的每一个非零项（值均为 $1$）恰好对应图 $G$ 的一种合法**顶点 $q$-着色 (vertex $q$-colouring)**，而整个张量网络的缩并值正好等于图 $G$ 的合法 $q$-着色总数。由于判定图是否存在 $q$-着色（$q \ge 3$）已是 $\mathsf{NP}$-完全问题 [8]，计算其着色总数（进而一般张量网络的精确缩并）是 $\mathsf{\#P}$-完全问题 [9]。类似构造还可将 $\mathsf{\#SAT}$ 等其他 $\mathsf{\#P}$-完全问题直接编码为张量网络缩并 [10]。
+
+## 习题与参考解答 {#sec-tn-problems}
+
+以下整理自原讲义第 9–10 页的 *Problems 1*（点击各题下方的折叠框可展开参考解答）。
+
+### 习题 1：四张量网络的显式计算 {#sec-tn-prob1}
+
+设以下四个张量的所有指标均为 $3$ 维，取值范围为 $\{0, 1, 2\}$：
+
+- $A$ 有右腿 $i$ 与下腿 $j$：$A_{i,j} = i^2 - 2j$；
+- $B$ 有上腿 $i$、右上斜腿 $j$ 与右腿 $k$：$B_{i,j,k} = -3^i j + k$；
+- $C$ 有左腿 $i$ 与上腿 $j$：$C_{i,j} = j$；
+- $D$ 有左腿 $i$、左下斜腿 $j$ 与下腿 $k$：$D_{i,j,k} = ijk$。
+
+将 $A$（左上）、$D$（右上）、$B$（左下）、$C$（右下）连成带对角边 $B\text{--}D$ 的四边形网络：$A$ 的右腿接 $D$ 的左腿（记作 $a$），$A$ 的下腿接 $B$ 的上腿（记作 $b$），$B$ 的右上腿接 $D$ 的左下腿（记作 $c$），$B$ 的右腿接 $C$ 的左腿（记作 $d$），$D$ 的下腿接 $C$ 的上腿（记作 $e$）。计算该张量网络的值。
+
+::: {.callout-tip collapse="true" title="参考解答"}
+网络为无外腿的标量，其值为
+
+$$
+S = \sum_{a,b,c,d,e \in \{0,1,2\}} A_{a,b}\, B_{b,c,d}\, C_{d,e}\, D_{a,c,e} = \sum_{a,b,c,d,e} (a^2 - 2b)(-3^b c + d)\, e \, (ace) .
+$$
+
+先对仅出现在局部的指标 $e$ 和 $d$ 分别求和（相当于优先缩并 $C$）：
+
+$$
+\sum_{e=0}^2 e^2 = 0 + 1 + 4 = 5, \qquad \sum_{d=0}^2 (-3^b c + d) = -3 \cdot 3^b c + 3 = 3(1 - 3^b c) .
+$$
+
+代回得
+
+$$
+S = 15 \sum_{a=0}^2 \sum_{b=0}^2 \sum_{c=0}^2 a(a^2 - 2b)\, c(1 - 3^b c) .
+$$
+
+逐项计算对 $c$ 的求和 $\sum_{c=0}^2 c(1 - 3^b c) = (1 - 3^b) + 2(1 - 2 \cdot 3^b) = 3 - 5 \cdot 3^b$：
+
+- $b = 0$：$3 - 5 = -2$；
+- $b = 1$：$3 - 15 = -12$；
+- $b = 2$：$3 - 45 = -42$。
+
+再计算对 $a$ 的求和 $\sum_{a=0}^2 a(a^2 - 2b) = 0 + 1(1 - 2b) + 2(4 - 2b) = 9 - 6b$：
+
+- $b = 0$：$9$；
+- $b = 1$：$3$；
+- $b = 2$：$-3$。
+
+最终合并对 $b$ 的求和：
+
+$$
+S = 15 \bigl[ 9(-2) + 3(-12) + (-3)(-42) \bigr] = 15 \times (-18 - 36 + 126) = 15 \times 72 = 1080 .
+$$
+:::
+
+### 习题 2：缩并顺序追踪表 {#sec-tn-prob2}
+
+在编程实现缩并时，通常需要列出每一步的当前未缩并指标（Current）、本步并入的张量（Tensor）、参与本步缩并的指标（Contract）以及本步新引入的未缩并指标（New）。对原文式 (1.24) 的五节点网络：
+
+- 边 $\alpha$ 连接 $A, B$；边 $\beta$ 连接 $A, D$；边 $\gamma$ 连接 $B, C$；边 $\delta$ 连接 $C, D$；边 $\epsilon$ 连接 $C, E$。
+
+按字母顺序 $A \to B \to C \to D \to E$ 执行 bubbling，构造对应的追踪表。
+
+::: {.callout-tip collapse="true" title="参考解答"}
+| Current（当前指标） | Tensor（并入张量） | Contract（本步缩并指标） | New（新引入指标） |
+| :--- | :---: | :---: | :---: |
+| – | $A$ | – | $\alpha, \beta$ |
+| $\alpha, \beta$ | $B$ | $\alpha$ | $\gamma$ |
+| $\beta, \gamma$ | $C$ | $\gamma$ | $\delta, \epsilon$ |
+| $\beta, \delta, \epsilon$ | $D$ | $\beta, \delta$ | – |
+| $\epsilon$ | $E$ | $\epsilon$ | – |
+
+最终无剩余指标，网络缩并为一个标量；整个过程中间张量的最大阶数为 $3$（并入 $C$ 之后持有指标 $\beta, \delta, \epsilon$）。
+:::
+
+### 习题 3：图着色张量网络 {#sec-tn-prob3}
+
+1. 计算 @fig-tn-coloring 所示网络在键维数 $q = 3$ 时的缩并值，即该图的 $3$-着色总数。
+2. 利用 @sec-tn-coloring 中的 $e$ 与 $n$ 张量，构造一个用于计算一般图**边着色 (edge colouring)** 数的张量网络；再对**平面图 (planar graph)** 构造计算**面着色 (face colouring)** 数的张量网络。
+3. 确定 $11$ 顶点的 **Grötzsch 图**的色数（chromatic number，最少顶点着色数）与边色数（chromatic index，最少边着色数）。
+
+::: {.callout-tip collapse="true" title="参考解答"}
+**(1) 式 (1.19) 的 $3$-着色数**：原图由一个 $5$-圈 $C_5$ 与一个三角形 $K_3$ 共享一条边粘合而成（共 $6$ 个顶点、$7$ 条边）。
+
+- $5$-圈 $C_5$ 的色多项式为 $P(C_5, q) = (q - 1)^5 - (q - 1)$，当 $q = 3$ 时有 $2^5 - 2 = 30$ 种合法 $3$-着色。
+- 一旦 $C_5$ 染色完毕，共享边的两个端点颜色必不相同，于是三角形的第三个顶点仅有 $q - 2 = 1$ 种可选颜色。
+
+因此总 $3$-着色数为 $30 \times 1 = 30$。
+
+**(2) 边着色与面着色网络**：
+
+- **边着色**：要求每条边赋予一种颜色，且共顶点的任意两条边颜色不同。这恰与原图的**线图 (line graph)** $L(G)$ 的顶点着色等价。直接用 $e, n$ 张量表达则为：在每条边上放置一个 $2$ 阶相等张量 $e$（或直接保留边，将所有关联边连至顶点），在每个度数 $k$ 的顶点处放置一个 $k$ 阶**两两不等张量 $n$**（仅当 $k$ 条入射边的指标两两不同时取 $1$）。
+- **平面图的面着色**：构造原平面图 $G$ 的**对偶图 (dual graph)** $G^*$（每个面对应一个顶点，每条公共边对应一条对偶边），然后对 $G^*$ 套用顶点着色的 $e\text{--}n$ 张量网络构造即可。
+
+**(3) Grötzsch 图（原文式 (1.25)）的色数与边色数**：
+
+- 该图是著名的 **Grötzsch 图**（$5$-圈的 Mycielskian 图，共 $11$ 个顶点、$20$ 条边，无三角形）。
+- **色数 $\chi = 4$**：它是最小的满足无三角形且 $\chi = 4$ 的图（当键维数 $q = 3$ 时顶点着色网络缩并值为 $0$，而 $q = 4$ 时非零）。
+- **边色数 $\chi' = 5$**：图中中心顶点的度数为最大度 $\Delta = 5$，故至少需要 $5$ 种颜色；事实上 Grötzsch 图属于第一类图 (Class 1)，$5$ 种颜色即可完成合法边着色（边着色网络在 $q = 5$ 时首次非零）。
+:::
+
+### 习题 4：张量范数对二分的依赖性 {#sec-tn-prob4}
+
+给定张量指标的一个二分，可将张量视作矩阵并定义相应的矩阵范数。
+
+1. **算子范数 (operator norm)** 是否依赖于二分的选取？即同一张量在任意两个二分下的算子范数是否必然相等？
+2. **Frobenius 范数** 呢？若可能不等请举反例；若必然相等，请用张量网络说明其显然与二分无关。
+
+::: {.callout-tip collapse="true" title="参考解答"}
+**(1) 算子范数依赖于二分**。反例：取 $2$ 阶单位矩阵 $I_2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$（两个 $2$ 维指标 $i, j$）：
+
+- 按常规行列二分 $(i \mid j)$，其奇异值为 $(1, 1)$，故算子范数（最大奇异值）为 $\lVert I_2 \rVert_{\mathrm{op}} = 1$；
+- 若将两个指标合并到同一侧，即视作 $4 \times 1$ 向量 $(i, j \mid \varnothing)$，其唯一奇异值为 $\sqrt{1^2 + 0^2 + 0^2 + 1^2} = \sqrt{2}$，故算子范数为 $\sqrt{2} \neq 1$。
+
+**(2) Frobenius 范数与二分无关**。对任意张量 $T$，其矩阵化后的 Frobenius 范数平方为
+
+$$
+\lVert T \rVert_F^2 = \operatorname{Tr}(T^\dagger T) = \sum_{i_1,\dots,i_r} |T_{i_1,\dots,i_r}|^2 = \sum_{i_1,\dots,i_r} T_{i_1,\dots,i_r} \overline{T}_{i_1,\dots,i_r} .
+$$
+
+在张量网络图中，这对应于将 $T$ 与其复共轭 $\overline{T}$ 的**全部同名腿逐一相连缩并**（形成一个无外腿的闭合双节点图）。这一闭合图不涉及任何指标分组或二分方式，因而 Frobenius 范数天然与二分无关。
+:::
+
+## 从张量网络到算术张量几何 {#sec-tn-atg}
+
+前文基于 Bridgeman–Chubb 第 1 讲建立了张量网络的图形化语言。在进一步进入 **Strassen 渐近谱 (asymptotic spectrum of tensors)**、**张量渐近谱中的欧几里得几何**以及**算术张量几何 (Arithmetic Tensor Geometry, ATG)** 之前，需要将这套图形直觉与代数复杂性理论的核心对象——**矩阵乘法张量**、**单位复制张量**、**直和 $\oplus$ 与 Kronecker 积 $\otimes$**、**限制 $X \le Y$**、**展平秩 (flattening rank)** 以及**几何定价**精确对齐。
+
+### 导线 {#sec-wire}
+在图形语言里，一根 `wire`（恒等线）可以等价地理解为三样东西：
+
+1. **一个 $2$ 阶恒等张量**：维数为 $n$ 的一根线就是
+    
+    $$
+   I_n=\sum_{a=1}^{n} e_a\otimes e_a ,\qquad (I_n)_{a,a'}=\delta_{a,a'},
+   $$
+    
+    即一个单位矩阵 $I_n$。它有**两条腿**，每条腿的键维数都是 $n$。
+2. **一条"相等约束"**：线的两端携带**同一个**指标取值 $a$。这正是 @sec-tn-coloring 里那个相等/复制张量 $e$ 的 $k=2$ 情形（$k=3$ 时就是三叉复制点 $\langle r\rangle$）。
+3. **一根"电缆"**：像电路图里的导线，把一个 $n$ 值的指标从站点原样搬到另一个站点，不改值。所以叫 wire，也叫"恒等线"。
+
+要分清两种常见用法：
+
+- 画在两个张量**之间**的线，表示共享指标被**缩并、求和**；
+- 从一个张量**甩出来**的线头，表示**自由指标**（张量的腿）。
+
+而一根 wire 本身已经是张量：它的两端都属于"还没接上东西的自由指标"。**只有没被缩并掉的线头才是自由指标**；一旦被求和，指标就消失了。
+
+### 开腿张量与闭合标量：矩阵乘法张量的三角形图像 {#sec-atg-matmul}
+
+初学者在把矩阵乘法翻译成张量网络图时，最容易混淆「**空接口的 3 阶张量**」与「**插满矩阵后的 0 阶标量**」。对照 @fig-atg-matmul-triangle 可将三种图形严格区分开来：
+
+1. **闭合圆环（常标量，图 (a)）**：若将三条恒等线 (wire) 首尾彻底连死成一个没有任何开放线头的闭环，$$\sum_{a,b,c}\delta_{ab}\,\delta_{bc}\,\delta_{ca}=n=\operatorname{Tr}(I_n).$$它只是恒等矩阵的迹 $\operatorname{Tr}(I) = n$，是一个普通的 $0$ 阶常标量，而非矩阵乘法张量。
+2. **矩阵乘法张量 $\langle n, m, p \rangle$（3 阶开放张量，图 (b)）**：取三条长度（键维数）分别为 $n, m, p$ 的恒等线（wire，即 $\sum_{a=1}^n e_a \otimes e_a$ 等），让它们两两连接三角形的三个角；**关键在于到达同一个角的两条线头并不互相缩并**，而是按 @sec-tn-grouping-svd 节的指标合并方式并排打包成一条开放的「粗腿」（站点 / site），维度分别为 $nm, mp, pn$：
+$$
+   \langle n, m, p \rangle := \sum_{a=1}^{n}\sum_{b=1}^{m}\sum_{c=1}^{p} (e_a \otimes e_b) \otimes (e_b \otimes e_c) \otimes (e_c \otimes e_a) \in \mathbb{C}^{n \times m} \otimes \mathbb{C}^{m \times p} \otimes \mathbb{C}^{p \times n} .
+$$ {#eq-atg-matmul}
+   从图形上看，$\langle n, m, p \rangle$ 就像一个「**空着三个双孔插座的三角形**」，等待外部矩阵接入。
+3. **插入三个矩阵后的三线性标量（0 阶标量，图 (c)）**：当往这三个开放粗腿接口分别接入具体矩阵 $A \in \mathbb{C}^{n \times m}$、$B \in \mathbb{C}^{m \times p}$ 与 $C \in \mathbb{C}^{p \times n}$ 并做缩并时，所有外腿全部封口，张量才塌缩为一个标量（三个矩阵的「三元内积」）：
+$$
+   S = \sum_{a,b,c} A_{a,b}\, B_{b,c}\, C_{c,a} = \operatorname{Tr}(ABC) = \langle AB, C^\top \rangle .
+   $$ {#eq-atg-tr}
+   由于线性映射 $(A, B) \mapsto AB$ 与三线性型 $(A, B, C) \mapsto \operatorname{Tr}(ABC)$ 彼此一一对应，研究矩阵乘法的双线性复杂性即等价于研究开放张量 $\langle n, m, p \rangle$ 的代数与几何结构。
+
+![矩阵乘法张量的三种易混淆图形对照：(a) 无外腿闭合环（常标量 $\operatorname{Tr}(I)=n$）；(b) 矩阵乘法张量 $\langle n,m,p \rangle$（三条 wire 在顶点合并出 3 条开放粗腿）；(c) 插入矩阵 $A,B,C$ 后缩并封口得到的标量 $\operatorname{Tr}(ABC)$](assets/atg-matmul-triangle.svg){#fig-atg-matmul-triangle}
+
+### 两两连线、三叉复制点、限制与展平秩 {#sec-atg-restriction}
+
+在多站点张量（以 $3$ 阶张量 $T \in U_1 \otimes U_2 \otimes U_3$ 为例，其中三个因子空间称为三个**站点**）的代数复杂性理论中，有两类最基本的标准张量资源以及四种基本结构操作：
+
+#### 两类基本资源：$\langle n, m, p \rangle$ 与 $\langle r \rangle$
+
+- **两两连线（矩阵乘法张量 $\langle n, m, p \rangle$）**：指标 $a, b, c$ 各自只在**两个站点之间私下共享**（三条两两之间的 wire），图中没有三方共享节点。
+- **三叉复制点（单位张量 $\langle r \rangle$）**：定义为
+$$
+  \langle r \rangle := \sum_{i=1}^{r} e_i \otimes e_i \otimes e_i \in \mathbb{C}^r \otimes \mathbb{C}^r \otimes \mathbb{C}^r .
+  $$ {#eq-atg-unit}
+  它正是 @sec-tn-coloring 节见过的 $3$ 阶**相等张量 / 复制张量 (copy tensor)**（量子信息中的 GHZ 态），同一个指标 $i$ 由**三个站点共同共享**。
+
+#### 三种代数运算与一种偏序：$\oplus$、$\otimes$ 与限制 $X \le Y$
+
+给定两个 $3$ 阶张量 $X \in U_1 \otimes U_2 \otimes U_3$ 与 $Y \in V_1 \otimes V_2 \otimes V_3$：
+
+1. **张量直和 $X \oplus Y$**：落在 $(U_1 \oplus V_1) \otimes (U_2 \oplus V_2) \otimes (U_3 \oplus V_3)$ 中，即将两个三维数组按「块对角」方式拼在一起、不同块之间无交叉项。特别地，单位张量 $\langle r \rangle = \langle 1 \rangle^{\oplus r}$ 即 $r$ 个秩-$1$ 基本张量的直和。
+2. **Kronecker / 张量积 $X \otimes Y$**：落在 $(U_1 \otimes V_1) \otimes (U_2 \otimes V_2) \otimes (U_3 \otimes V_3)$ 中。**注意与 @sec-tn-product 节的区别**：这里先将 $X$ 与 $Y$ 并置（得到 $6$ 阶张量），再把同一站点上的两条腿**合并回一条粗腿**，从而仍保持为 $3$ 阶张量（例如 $\langle n_1, m_1, p_1 \rangle \otimes \langle n_2, m_2, p_2 \rangle \cong \langle n_1 n_2, m_1 m_2, p_1 p_2 \rangle$）。
+3. **张量限制 $X \le Y$ (restriction)**：称 $X$ 是 $Y$ 的一个限制，如果存在三个线性映射（矩阵）$A_k : V_k \to U_k$（$k = 1, 2, 3$）使得
+$$
+   X = (A_1 \otimes A_2 \otimes A_3)\, Y .
+   $$ {#eq-atg-restriction}
+   在张量网络图上，限制的含义极为明确（见 @fig-atg-restriction-flattening (a)）：**只允许在 $Y$ 的每个站点各自本地接一个矩阵做单腿缩并，严禁在不同站点之间跨站拉新线**（在量子信息中称为局域线性操作 **SLOCC**）。
+
+借助限制关系，代数意义下的**张量秩 (tensor rank)** $R(X)$ 可一句话刻画为
+
+$$
+R(X) := \min \bigl\{\, r \in \mathbb{N} \;\big|\; X \le \langle r \rangle \,\bigr\} .
+$$ {#eq-atg-rank}
+
+因此，快速矩阵乘法的核心问题在图形上变得无比直观：**至少需要多大维数的「三叉复制点」$\langle r \rangle$，才能仅靠在三个站点各自本地接矩阵，把它变换成由「三条两两连线」组成的矩阵乘法张量 $\langle n, n, n \rangle$？**
+
+#### 展平秩 (Flattening Rank) 与单调性
+
+按 @sec-tn-grouping-svd 节的方式，沿任一二分切口（例如 $\{1\} \mid \{2, 3\}$）将张量 $Y$ 的指标分为左右两组并合并为矩阵 $M_Y$，其矩阵秩 $\operatorname{rank}(M_Y)$ 称为该切口下的**展平秩 (flattening rank)**。
+
+由 @fig-atg-restriction-flattening (b) 立即可见：若 $X \le Y$，则展平后的矩阵满足 $M_X = A_1 \, M_Y \, (A_2 \otimes A_3)^\top$。因为左右乘矩阵绝不会增加矩阵秩，所以任意切口下的展平秩都在限制下单调不增：
+
+$$
+X \le Y \;\Longrightarrow\; \operatorname{rank}_{\mathrm{flat}}(X) \le \operatorname{rank}_{\mathrm{flat}}(Y) .
+$$ {#eq-atg-flattening-mono}
+
+![(a) 张量限制 $X \le Y$ 的图形含义：仅允许在各站点本地接矩阵 $A_1, A_2, A_3$，严禁跨站点连线；(b) 沿二分切口 $\{1\}\mid\{2,3\}$ 展平为矩阵后，限制化为矩阵乘法 $M_X = A_1 M_Y (A_2 \otimes A_3)^\top$，故展平秩天然单调](assets/atg-restriction-flattening.svg){#fig-atg-restriction-flattening}
+
+### 渐近谱与欧几里得 / 算术张量几何的「几何定价」 {#sec-atg-euclidean}
+
+如果想知道在渐近意义下 $X^{\otimes N}$ 与 $Y^{\otimes M}$ 之间能否相互限制（例如确定矩阵乘法指数 $\omega := \inf \{ \tau : R(\langle n,n,n \rangle) = O(n^\tau) \}$），就需要借助 Strassen 的**渐近谱 (asymptotic spectrum)** 理论。
+
+::: {#def-atg-spectrum}
+## 渐近谱点（张量的「合理价格函数」）
+张量渐近谱 $\mathcal{X}$ 中的每一个元素（**谱点**）都是一个实值函数 $\varphi : \mathcal{T} \to \mathbb{R}_{\ge 0}$，满足以下四条相容性公理：
+
+1. **限制单调**：若 $X \le Y$，则 $\varphi(X) \le \varphi(Y)$；
+2. **直和可加**：$\varphi(X \oplus Y) = \varphi(X) + \varphi(Y)$；
+3. **张量积可乘**：$\varphi(X \otimes Y) = \varphi(X)\,\varphi(Y)$；
+4. **归一化**：对任意单位张量 $\langle r \rangle$，有 $\varphi(\langle r \rangle) = r$。
+:::
+
+由 @eq-atg-flattening-mono 及矩阵秩在直和下的可加性、Kronecker 积下的可乘性立见：对 3 阶张量的三种二分切口 $\{1\}\mid\{2,3\}$、$\{2\}\mid\{1,3\}$、$\{3\}\mid\{1,2\}$，对应的三个**展平秩本身就是渐近谱中最基础的三个谱点**。
+
+#### 取对数与欧几里得几何代价
+
+对任意谱点 $\varphi \in \mathcal{X}$ 取对数，记**对数代价 (log-cost)** $c(X) := \log_2 \varphi(X)$（或按比例缩放后的对数），则四条公理中的乘法结构立刻转化为加性几何结构：
+
+- **并置张量积变为代价相加**：$c(X \otimes Y) = c(X) + c(Y)$；
+- **局域限制不增代价**：$X \le Y \implies c(X) \le c(Y)$。
+
+在 OpenAI 提出的**张量渐近谱中的欧几里得几何** (*Euclidean geometry in the asymptotic spectrum of tensors*) 及其进一步推广的**算术张量几何 (ATG)** 框架中，张量的各个站点被嵌入到实希尔伯特空间（如二维欧几里得平面）中的几何点 $x_1, x_2, x_3$ 上，从而赋予张量网络直接的几何定价（见 @fig-atg-euclidean-cost）：
+
+1. **两点共享 $1\text{ bit}$（一根维度 $2$ 的 wire）**：其对数代价恰好等于两点之间的**欧几里得距离** $d_{ij} = \lVert x_i - x_j \rVert$；
+2. **三点共同共享 $1\text{ bit}$（单位张量 $\langle 2 \rangle$）**：对一般有限个站点，共享 $1\text{ bit}$ 的代价等于这些站点所张**凸包的归一化平均宽度 (mean width)**；在二维平面上，三角形的归一化平均宽度正好等于**半周长** $\frac{1}{2}(d_{12} + d_{23} + d_{31})$；
+3. **矩阵乘法张量 $\langle 2, 2, 2 \rangle$（三条 wire 的张量积）**：因为张量积对应对数代价相加，三条两两连线的总代价正好等于**整个三角形周长** $d_{12} + d_{23} + d_{31}$。
+
+![欧几里得张量几何中的对数代价图像：(a) 两点间 1-bit wire 的代价等于欧几里得距离；(b) 三点共享 1 bit（单位张量 $\langle 2 \rangle$）的代价等于凸包归一化平均宽度，即平面三角形的半周长；(c) 矩阵乘法张量 $\langle 2,2,2 \rangle$ 是三条 wire 的张量积，对数代价直接相加为整个周长](assets/atg-euclidean-cost.svg){#fig-atg-euclidean-cost}
+
+由此一眼就能读出半周长与全周长的比值关系：若将距离按比例归一化使得 $c(\langle 2 \rangle) = \frac{1}{2}(d_{12}+d_{23}+d_{31}) = 1$，则三条边长之和为 $2$，于是对任意 $n$ 有
+
+$$
+c(\langle n, n, n \rangle) = (\log_2 n)(d_{12} + d_{23} + d_{31}) = 2 \log_2 n \;\Longrightarrow\; \varphi(\langle n, n, n \rangle) = n^2 .
+$$ {#eq-atg-perimeter-ratio}
+
+结合限制单调性（$\langle n,n,n \rangle \le \langle r \rangle \implies n^2 \le r$），这一最简单的平面三角形几何直接给出经典下界 $R(\langle n,n,n \rangle) \ge n^2$（即 $\omega \ge 2$）。在此基础上，该框架进一步在谱空间上引入非正曲率度量结构（$\mathrm{CAT}(0)$ 几何）以约束一般张量网络与算术电路的可压缩性；而**算术张量几何**则将这套「站点—连线—代价」的几何机制与素数处的 $p$-进赋范及数域算术高度结合起来，把数论与丢番图问题纳入同一张量谱语言之中。
+
+从《Hand-waving》的基础张量网络过渡到算术张量几何时，最容易混淆的三组概念汇总于 @tbl-atg-compare。
+
+| 易混概念对 | 张量网络基础（前文）视角 | 代数复杂性 / 算术张量几何视角 |
+| :--- | :--- | :--- |
+| **张量 vs 标量** | 闭合无外腿网络 = 标量（如 $\operatorname{Tr}(I)$ 或 $\operatorname{Tr}(ABC)$） | $\langle n,m,p \rangle$ 必须保留 3 条开放粗腿；插入 $A,B,C$ 封口后才得到标量 $\operatorname{Tr}(ABC)$ |
+| **两两 wire vs 三叉复制点** | $\sum e_i \otimes e_i$ 是无节点连线；$e_{ijk}$ 是 @sec-tn-coloring 节的相等张量 | $\langle n,m,p \rangle$ 是三条两两 wire（代价 = 全周长）；$\langle r \rangle$ 是三叉复制点（代价 = 半周长） |
+| **任意缩并 vs 张量限制 $X \le Y$** | 允许任意连接不同张量的腿构成新网络 | **严禁跨站点连线**，只允许各站点本地接矩阵 $A_1, A_2, A_3$；连线成为不可凭空生成的稀缺资源 |
+
+: 张量网络记号与算术张量几何中核心概念的精确对照 {#tbl-atg-compare}
+
+## 参考文献 {#sec-tn-refs}
+
+1. C. Eckart & G. Young, "The approximation of one matrix by another of lower rank," *Psychometrika* **1** (1936).
+2. L. Mirsky, "Symmetric gauge functions and unitarily invariant norms," *The Quarterly Journal of Mathematics* **11**(1), 50–59 (1960).
+3. R. N. C. Pfeifer, J. Haegeman & F. Verstraete, "Faster identification of optimal contraction sequences for tensor networks," *Phys. Rev. E* **90**, 033315 (2014), arXiv:1304.6112.
+4. R. N. C. Pfeifer, G. Evenbly, S. Singh & G. Vidal, "NCON: A tensor network contractor for MATLAB," arXiv:1402.0939 (2014).
+5. G. Evenbly & R. N. C. Pfeifer, "Improving the efficiency of variational tensor network algorithms," *Phys. Rev. B* **89**, 245118 (2014).
+6. I. Arad & Z. Landau, "Quantum computation and the evaluation of tensor networks," *SIAM J. Comput.* **39**, 3089 (2010), arXiv:0805.0040.
+7. L. Chi-Chung, P. Sadayappan & R. Wenger, "On Optimizing a Class of Multi-Dimensional Loops with Reduction for Parallel Execution," *Parallel Processing Letters* **07**, 157–168 (1997).
+8. M. R. Garey, D. S. Johnson & L. Stockmeyer, "Some simplified NP-complete problems," *STOC '74*, 47–63 (1974).
+9. M. Dyer, L. A. Goldberg, C. Greenhill & M. Jerrum, "The Relative Complexity of Approximate Counting Problems," *Algorithmica* **38**, 471–500 (2004).
+10. J. D. Biamonte, J. Morton & J. Turner, "Tensor Network Contractions for #SAT," *J. Stat. Phys.* **160**, 1389–1404 (2015), arXiv:1405.7375.
+11. M. Bläser, "Fast Matrix Multiplication," *Theory of Computing, Graduate Surveys* **5**, 1–60 (2013).
+12. J. Zuiddam, *Algebraic Complexity, Asymptotic Spectra and Entanglement Polytopes*, PhD thesis, University of Amsterdam (2018).
+13. A. Wigderson & J. Zuiddam, "Asymptotic spectra: Theory, applications and extensions," *Bulletin of the American Mathematical Society* (expository survey).
+14. OpenAI, "Euclidean geometry in the asymptotic spectrum of tensors" & "Arithmetic Tensor Geometry," preprints (`openai/math`, 2026).

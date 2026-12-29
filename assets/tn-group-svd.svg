@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 140" width="756" height="140">
+
+  <style>
+    .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; }
+    .leg { stroke: #334155; stroke-width: 2; stroke-linecap: round; fill: none; }
+    .leg-thick { stroke: #1e293b; stroke-width: 4.5; stroke-linecap: round; fill: none; }
+    .leg-red { stroke: #dc2626; stroke-width: 3; stroke-linecap: round; fill: none; }
+    .dash { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 5,4; fill: none; }
+    .node { fill: #c7d2fe; stroke: #3730a3; stroke-width: 1.8; }
+    .node-red { fill: #fca5a5; stroke: #991b1b; stroke-width: 1.8; }
+    .node-green { fill: #bbf7d0; stroke: #166534; stroke-width: 1.8; }
+    .node-amber { fill: #fde68a; stroke: #92400e; stroke-width: 1.8; }
+    .lbl { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 16px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .lbl-sm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 13px; fill: #334155; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .cap { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; fill: #475569; text-anchor: middle; }
+    .sym { font-family: "Times New Roman", Georgia, serif; font-size: 18px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="754" height="138" rx="10" />
+
+  <!-- (a) Grouping -->
+  <!-- Left: multi-leg contraction -->
+  <line class="leg" x1="28" y1="44" x2="66" y2="68"/>
+  <line class="leg" x1="24" y1="68" x2="66" y2="68"/>
+  <line class="leg" x1="28" y1="92" x2="66" y2="68"/>
+  <path class="leg" d="M 78 58 C 94 46, 110 46, 126 58"/>
+  <path class="leg" d="M 78 78 C 94 90, 110 90, 126 78"/>
+  <line class="leg" x1="138" y1="68" x2="176" y2="68"/>
+  <circle class="node" cx="72" cy="68" r="15"/>
+  <circle class="node" cx="132" cy="68" r="15"/>
+
+  <text class="sym" x="196" y="68">=</text>
+
+  <!-- Right: matrix multiplication -->
+  <line class="leg-thick" x1="218" y1="68" x2="254" y2="68"/>
+  <line class="leg-thick" x1="269" y1="68" x2="313" y2="68"/>
+  <line class="leg" x1="328" y1="68" x2="362" y2="68"/>
+  <circle class="node" cx="262" cy="68" r="15"/>
+  <circle class="node" cx="320" cy="68" r="15"/>
+  <text class="cap" x="195" y="122">(a) 指标合并将一般缩并化为矩阵乘法</text>
+
+  <!-- Divider -->
+  <line stroke="#e2e8f0" stroke-width="1.2" x1="386" y1="18" x2="386" y2="132"/>
+
+  <!-- (b) SVD across bisection -->
+  <line class="dash" x1="456" y1="24" x2="456" y2="108"/>
+  <line class="leg" x1="418" y1="48" x2="456" y2="68"/>
+  <line class="leg" x1="414" y1="68" x2="456" y2="68"/>
+  <line class="leg" x1="418" y1="88" x2="456" y2="68"/>
+  <line class="leg" x1="456" y1="68" x2="494" y2="52"/>
+  <line class="leg" x1="456" y1="68" x2="494" y2="84"/>
+  <circle class="node" cx="456" cy="68" r="15"/>
+  <text class="lbl" x="456" y="68">T</text>
+
+  <text class="lbl-sm" x="525" y="54" style="font-style:normal;font-weight:600;">SVD</text>
+  <line stroke="#334155" stroke-width="1.8" x1="504" y1="68" x2="544" y2="68"/>
+  <polygon points="548,68 540,63 540,73" fill="#334155"/>
+
+  <!-- U S V^\dagger -->
+  <line class="dash" x1="600" y1="24" x2="600" y2="108"/>
+  <line class="dash" x1="696" y1="24" x2="696" y2="108"/>
+  <line class="leg" x1="564" y1="48" x2="600" y2="68"/>
+  <line class="leg" x1="560" y1="68" x2="600" y2="68"/>
+  <line class="leg" x1="564" y1="88" x2="600" y2="68"/>
+  <line class="leg" x1="600" y1="68" x2="696" y2="68"/>
+  <line class="leg" x1="696" y1="68" x2="732" y2="52"/>
+  <line class="leg" x1="696" y1="68" x2="732" y2="84"/>
+  <circle class="node-red" cx="600" cy="68" r="15"/>
+  <text class="lbl" x="600" y="68">U</text>
+  <rect class="node-green" x="635" y="55" width="26" height="26" rx="4"/>
+  <text class="lbl" x="648" y="68">S</text>
+  <circle class="node-red" cx="696" cy="68" r="15"/>
+  <text class="lbl" x="696" y="68">V†</text>
+  <text class="cap" x="572" y="122">(b) 跨二分的高阶奇异值分解 (SVD)</text>
+
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 532 134" width="532" height="134">
+
+  <style>
+    .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; }
+    .leg { stroke: #334155; stroke-width: 2; stroke-linecap: round; fill: none; }
+    .leg-thick { stroke: #1e293b; stroke-width: 4.5; stroke-linecap: round; fill: none; }
+    .leg-red { stroke: #dc2626; stroke-width: 3; stroke-linecap: round; fill: none; }
+    .dash { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 5,4; fill: none; }
+    .node { fill: #c7d2fe; stroke: #3730a3; stroke-width: 1.8; }
+    .node-red { fill: #fca5a5; stroke: #991b1b; stroke-width: 1.8; }
+    .node-green { fill: #bbf7d0; stroke: #166534; stroke-width: 1.8; }
+    .node-amber { fill: #fde68a; stroke: #92400e; stroke-width: 1.8; }
+    .lbl { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 16px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .lbl-sm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 13px; fill: #334155; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .cap { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; fill: #475569; text-anchor: middle; }
+    .sym { font-family: "Times New Roman", Georgia, serif; font-size: 18px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="530" height="132" rx="10" />
+
+  <!-- Step 1: Tr(AB) -->
+  <path class="leg" d="M 55 75 L 35 75 C 22 75, 22 36, 38 36 L 154 36 C 170 36, 170 75, 157 75 L 137 75"/>
+  <line class="leg" x1="87" y1="75" x2="105" y2="75"/>
+  <rect class="node" x="55" y="59" width="32" height="32" rx="5"/>
+  <text class="lbl" x="71" y="75">A</text>
+  <rect class="node" x="105" y="59" width="32" height="32" rx="5"/>
+  <text class="lbl" x="121" y="75">B</text>
+
+  <text class="sym" x="192" y="65">=</text>
+
+  <!-- Step 2: B slid to top (transposed) -->
+  <path class="leg" d="M 244 84 L 226 84 C 214 84, 214 44, 226 44 L 244 44"/>
+  <path class="leg" d="M 284 84 L 302 84 C 314 84, 314 44, 302 44 L 284 44"/>
+  <rect class="node" x="244" y="68" width="40" height="30" rx="5"/>
+  <text class="lbl" x="264" y="83">A</text>
+  <rect class="node-amber" x="244" y="29" width="40" height="30" rx="5"/>
+  <text class="lbl" x="264" y="44">Bᵀ</text>
+
+  <text class="sym" x="338" y="65">=</text>
+
+  <!-- Step 3: Tr(BA) -->
+  <path class="leg" d="M 392 75 L 372 75 C 359 75, 359 36, 375 36 L 491 36 C 507 36, 507 75, 494 75 L 474 75"/>
+  <line class="leg" x1="424" y1="75" x2="442" y2="75"/>
+  <rect class="node-amber" x="392" y="59" width="32" height="32" rx="5"/>
+  <text class="lbl" x="408" y="75">B</text>
+  <rect class="node" x="442" y="59" width="32" height="32" rx="5"/>
+  <text class="lbl" x="458" y="75">A</text>
+
+  <text class="cap" x="96" y="116">Tr(AB)</text>
+  <text class="cap" x="264" y="116">将 B 沿环滑至上方（转置）</text>
+  <text class="cap" x="433" y="116">滑至左侧即得 Tr(BA)</text>
+
+</svg>

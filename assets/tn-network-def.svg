@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 215" width="760" height="215">
+  <style>
+    .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; }
+    .leg { stroke: #334155; stroke-width: 1.9; stroke-linecap: round; fill: none; }
+    .leg-ext { stroke: #dc2626; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+    .node { fill: #c7d2fe; stroke: #3730a3; stroke-width: 1.8; }
+    .node-red { fill: #fca5a5; stroke: #991b1b; stroke-width: 1.8; }
+    .lbl { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 14px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .lbl-sup { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 11px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .idx { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 13px; fill: #334155; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .idx-ext { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 14px; fill: #dc2626; text-anchor: middle; dominant-baseline: central; font-style: italic; font-weight: bold; }
+    .sym { font-family: "Times New Roman", Georgia, serif; font-size: 20px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .cap { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; fill: #475569; text-anchor: middle; }
+    .brace { stroke: #334155; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="758" height="213" rx="10" />
+
+  <!-- ==================== LEFT: Connected 5-Tensor Network ==================== -->
+  <!-- Coordinates:
+       T1 (top-left):     (68, 62)
+       T2 (bottom-left):  (68, 148)
+       T3 (center):       (122, 105)
+       T4 (top-right):    (176, 62)
+       T5 (bottom-right): (176, 148)
+  -->
+  <!-- External legs i, j -->
+  <line class="leg-ext" x1="68" y1="62" x2="36" y2="30"/>
+  <line class="leg-ext" x1="176" y1="62" x2="208" y2="30"/>
+  <!-- Internal legs -->
+  <line class="leg" x1="68" y1="62" x2="68" y2="148"/>     <!-- alpha -->
+  <line class="leg" x1="68" y1="62" x2="122" y2="105"/>    <!-- beta -->
+  <line class="leg" x1="68" y1="62" x2="176" y2="62"/>     <!-- gamma -->
+  <line class="leg" x1="68" y1="148" x2="122" y2="105"/>   <!-- delta -->
+  <line class="leg" x1="122" y1="105" x2="176" y2="62"/>   <!-- epsilon -->
+  <line class="leg" x1="171" y1="62" x2="171" y2="148"/>   <!-- zeta -->
+  <line class="leg" x1="181" y1="62" x2="181" y2="148"/>   <!-- eta -->
+
+  <!-- Edge labels -->
+  <text class="idx-ext" x="30" y="25">i</text>
+  <text class="idx-ext" x="214" y="25">j</text>
+  <text class="idx" x="56" y="105">α</text>
+  <text class="idx" x="98" y="75">β</text>
+  <text class="idx" x="122" y="50">γ</text>
+  <text class="idx" x="100" y="136">δ</text>
+  <text class="idx" x="144" y="76">ε</text>
+  <text class="idx" x="160" y="105">ζ</text>
+  <text class="idx" x="193" y="105">η</text>
+
+  <!-- Nodes -->
+  <circle class="node" cx="68" cy="62" r="15"/>
+  <text class="lbl" x="68" y="62">T<tspan dy="-5" font-size="9.5" font-style="normal">(1)</tspan></text>
+
+  <circle class="node" cx="68" cy="148" r="15"/>
+  <text class="lbl" x="68" y="148">T<tspan dy="-5" font-size="9.5" font-style="normal">(2)</tspan></text>
+
+  <circle class="node" cx="122" cy="105" r="15"/>
+  <text class="lbl" x="122" y="105">T<tspan dy="-5" font-size="9.5" font-style="normal">(3)</tspan></text>
+
+  <circle class="node" cx="176" cy="62" r="15"/>
+  <text class="lbl" x="176" y="62">T<tspan dy="-5" font-size="9.5" font-style="normal">(4)</tspan></text>
+
+  <circle class="node" cx="176" cy="148" r="15"/>
+  <text class="lbl" x="176" y="148">T<tspan dy="-5" font-size="9.5" font-style="normal">(5)</tspan></text>
+
+  <text class="cap" x="122" y="192">原始张量网络（5 节点、7 内边、2 外腿）</text>
+
+  <!-- ==================== EQUALS ==================== -->
+  <text class="sym" x="242" y="105">=</text>
+
+  <!-- ==================== MIDDLE: Composite Tensor M_{i,j} ==================== -->
+  <line class="leg-ext" x1="306" y1="112" x2="278" y2="82"/>
+  <line class="leg-ext" x1="306" y1="112" x2="334" y2="82"/>
+  <circle class="node-red" cx="306" cy="112" r="18"/>
+  <text class="lbl" x="306" y="112" style="font-size:16px;">M</text>
+  <text class="idx-ext" x="272" y="77">i</text>
+  <text class="idx-ext" x="340" y="77">j</text>
+  <text class="cap" x="306" y="192">2 阶复合张量 M<tspan dy="3" font-size="10">i,j</tspan></text>
+
+  <!-- ==================== := SUM PROD ==================== -->
+  <text class="sym" x="372" y="105">:=</text>
+  <text class="sym" x="418" y="102" style="font-size:30px;">Σ</text>
+  <text class="idx" x="418" y="128" style="font-size:11.5px;">α,β,γ,δ</text>
+  <text class="idx" x="418" y="142" style="font-size:11.5px;">ε,ζ,η</text>
+  <text class="sym" x="462" y="102" style="font-size:28px;">Π</text>
+
+  <!-- Left Curly Brace -->
+  <path class="brace" d="M 492 28 C 483 28, 483 36, 483 46 L 483 90 C 483 98, 479 103, 474 105 C 479 107, 483 112, 483 120 L 483 160 C 483 170, 483 178, 492 178"/>
+
+  <!-- ==================== RIGHT: Disconnected Constituent Tensors ==================== -->
+  <!-- T1 at (538, 56) -->
+  <line class="leg-ext" x1="538" y1="56" x2="514" y2="32"/>
+  <line class="leg" x1="538" y1="56" x2="570" y2="56"/>
+  <line class="leg" x1="538" y1="56" x2="562" y2="75"/>
+  <line class="leg" x1="538" y1="56" x2="538" y2="85"/>
+  <circle class="node" cx="538" cy="56" r="12"/>
+  <text class="lbl" x="538" y="56" style="font-size:12px;">T<tspan dy="-4" font-size="8.5" font-style="normal">(1)</tspan></text>
+  <text class="idx-ext" x="508" y="28">i</text>
+  <text class="idx" x="577" y="56">γ</text>
+  <text class="idx" x="568" y="79">β</text>
+  <text class="idx" x="538" y="94">α</text>
+
+  <!-- T2 at (538, 152) -->
+  <line class="leg" x1="538" y1="152" x2="538" y2="123"/>
+  <line class="leg" x1="538" y1="152" x2="561" y2="133"/>
+  <circle class="node" cx="538" cy="152" r="12"/>
+  <text class="lbl" x="538" y="152" style="font-size:12px;">T<tspan dy="-4" font-size="8.5" font-style="normal">(2)</tspan></text>
+  <text class="idx" x="538" y="114">α</text>
+  <text class="idx" x="568" y="129">δ</text>
+
+  <!-- T3 at (608, 105) -->
+  <line class="leg" x1="608" y1="105" x2="586" y2="87"/>
+  <line class="leg" x1="608" y1="105" x2="586" y2="123"/>
+  <line class="leg" x1="608" y1="105" x2="630" y2="87"/>
+  <circle class="node" cx="608" cy="105" r="12"/>
+  <text class="lbl" x="608" y="105" style="font-size:12px;">T<tspan dy="-4" font-size="8.5" font-style="normal">(3)</tspan></text>
+  <text class="idx" x="580" y="83">β</text>
+  <text class="idx" x="580" y="127">δ</text>
+  <text class="idx" x="636" y="83">ε</text>
+
+  <!-- T4 at (678, 56) -->
+  <line class="leg-ext" x1="678" y1="56" x2="702" y2="32"/>
+  <line class="leg" x1="678" y1="56" x2="646" y2="56"/>
+  <line class="leg" x1="678" y1="56" x2="655" y2="75"/>
+  <line class="leg" x1="673" y1="56" x2="673" y2="85"/>
+  <line class="leg" x1="683" y1="56" x2="683" y2="85"/>
+  <circle class="node" cx="678" cy="56" r="12"/>
+  <text class="lbl" x="678" y="56" style="font-size:12px;">T<tspan dy="-4" font-size="8.5" font-style="normal">(4)</tspan></text>
+  <text class="idx-ext" x="708" y="28">j</text>
+  <text class="idx" x="639" y="56">γ</text>
+  <text class="idx" x="649" y="79">ε</text>
+  <text class="idx" x="671" y="94">ζ</text>
+  <text class="idx" x="686" y="94">η</text>
+
+  <!-- T5 at (678, 152) -->
+  <line class="leg" x1="673" y1="152" x2="673" y2="123"/>
+  <line class="leg" x1="683" y1="152" x2="683" y2="123"/>
+  <circle class="node" cx="678" cy="152" r="12"/>
+  <text class="lbl" x="678" y="152" style="font-size:12px;">T<tspan dy="-4" font-size="8.5" font-style="normal">(5)</tspan></text>
+  <text class="idx" x="671" y="114">ζ</text>
+  <text class="idx" x="686" y="114">η</text>
+
+  <!-- Right Curly Brace -->
+  <path class="brace" d="M 724 28 C 733 28, 733 36, 733 46 L 733 90 C 733 98, 737 103, 742 105 C 737 107, 733 112, 733 120 L 733 160 C 733 170, 733 178, 724 178"/>
+
+  <text class="cap" x="608" y="192">展开为各组分张量分量的乘积并对全部内指标求和</text>
+</svg>

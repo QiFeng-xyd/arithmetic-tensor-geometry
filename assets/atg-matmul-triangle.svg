@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 236" width="780" height="236">
+
+  <style>
+    .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; }
+    .div { stroke: #e2e8f0; stroke-width: 1.2; }
+    .leg { stroke: #334155; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+    .wire-a { stroke: #3730a3; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+    .wire-b { stroke: #166534; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+    .wire-c { stroke: #b45309; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+    .dash { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 4,3; fill: #ffffff; fill-opacity: 0.6; }
+    .node { fill: #c7d2fe; stroke: #3730a3; stroke-width: 1.8; }
+    .node-green { fill: #bbf7d0; stroke: #166534; stroke-width: 1.8; }
+    .node-amber { fill: #fde68a; stroke: #92400e; stroke-width: 1.8; }
+    .dot-a { fill: #3730a3; }
+    .dot-b { fill: #166534; }
+    .dot-c { fill: #b45309; }
+    .lbl { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 16px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .lbl-rm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 14px; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .lbl-sm { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-size: 13px; fill: #334155; text-anchor: middle; dominant-baseline: central; font-style: italic; }
+    .tag { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #475569; text-anchor: middle; }
+    .cap { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; fill: #334155; text-anchor: middle; }
+    .cap-sub { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #64748b; text-anchor: middle; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="778" height="234" rx="10" />
+
+  <!-- Panel (a): Closed loop scalar -->
+  <path class="leg" d="M 118 52 L 66 142 L 170 142 Z" stroke-linejoin="round"/>
+  <text class="lbl-rm" x="118" y="114">Tr(I) = n</text>
+  <text class="tag" x="118" y="168">无任何开放腿</text>
+  <text class="cap" x="118" y="200">(a) 闭合圆环（0 阶标量）</text>
+  <text class="cap-sub" x="118" y="218">只是常标量，非矩阵乘法张量</text>
+
+  <!-- Divider 1 -->
+  <line class="div" x1="234" y1="18" x2="234" y2="222"/>
+
+  <!-- Panel (b): Matrix multiplication tensor <n, m, p> with 3 open grouped fat legs -->
+  <!-- Dashed grouping ovals at the 3 corners (open fat legs) -->
+  <ellipse class="dash" cx="386" cy="54" rx="22" ry="13"/>
+  <ellipse class="dash" cx="448" cy="144" rx="20" ry="15" transform="rotate(30 448 144)"/>
+  <ellipse class="dash" cx="324" cy="144" rx="20" ry="15" transform="rotate(-30 324 144)"/>
+
+  <!-- 3 wires (not joined to each other at corners; each extends outward as open stub) -->
+  <!-- Wire a (left edge, dim n): connects corner 3 and corner 1 -->
+  <path class="wire-a" d="M 304 134 L 325 138 L 376 58 L 374 34"/>
+  <!-- Wire b (right edge, dim m): connects corner 1 and corner 2 -->
+  <path class="wire-b" d="M 398 34 L 396 58 L 447 138 L 468 134"/>
+  <!-- Wire c (bottom edge, dim p): connects corner 2 and corner 3 -->
+  <path class="wire-c" d="M 462 156 L 442 150 L 330 150 L 310 156"/>
+
+  <!-- Small endpoint dots showing open dangling ends -->
+  <circle class="dot-a" cx="374" cy="34" r="2.6"/>
+  <circle class="dot-b" cx="398" cy="34" r="2.6"/>
+  <circle class="dot-b" cx="468" cy="134" r="2.6"/>
+  <circle class="dot-c" cx="462" cy="156" r="2.6"/>
+  <circle class="dot-a" cx="304" cy="134" r="2.6"/>
+  <circle class="dot-c" cx="310" cy="156" r="2.6"/>
+
+  <!-- Wire labels -->
+  <text class="lbl-sm" x="336" y="92" style="fill:#3730a3;">a (n)</text>
+  <text class="lbl-sm" x="437" y="92" style="fill:#166534;">b (m)</text>
+  <text class="lbl-sm" x="386" y="165" style="fill:#b45309;">c (p)</text>
+
+  <!-- Corner fat-leg labels -->
+  <text class="tag" x="386" y="21">开放粗腿 1: (a, b)</text>
+  <text class="tag" x="488" y="156">粗腿 2</text>
+  <text class="tag" x="488" y="170">(b, c)</text>
+  <text class="tag" x="282" y="156">粗腿 3</text>
+  <text class="tag" x="282" y="170">(c, a)</text>
+
+  <text class="cap" x="386" y="200">(b) 矩阵乘法张量 ⟨n, m, p⟩（3 阶张量）</text>
+  <text class="cap-sub" x="386" y="218">三条 wire 在各角并排合并，保留 3 个开放接口</text>
+
+  <!-- Divider 2 -->
+  <line class="div" x1="538" y1="18" x2="538" y2="222"/>
+
+  <!-- Panel (c): Contracting with matrices A, B, C yields scalar Tr(ABC) -->
+  <line class="wire-a" x1="658" y1="54" x2="604" y2="144"/>
+  <line class="wire-b" x1="658" y1="54" x2="712" y2="144"/>
+  <line class="wire-c" x1="604" y1="144" x2="712" y2="144"/>
+
+  <circle class="node" cx="658" cy="54" r="17"/>
+  <text class="lbl" x="658" y="54">A</text>
+
+  <circle class="node-green" cx="712" cy="144" r="17"/>
+  <text class="lbl" x="712" y="144">B</text>
+
+  <circle class="node-amber" cx="604" cy="144" r="17"/>
+  <text class="lbl" x="604" y="144">C</text>
+
+  <text class="lbl-sm" x="619" y="94" style="fill:#3730a3;">a</text>
+  <text class="lbl-sm" x="698" y="94" style="fill:#166534;">b</text>
+  <text class="lbl-sm" x="658" y="158" style="fill:#b45309;">c</text>
+
+  <text class="lbl-rm" x="658" y="114">S = Tr(ABC)</text>
+
+  <text class="cap" x="658" y="200">(c) 插入矩阵 A, B, C 缩并（0 阶标量）</text>
+  <text class="cap-sub" x="658" y="218">三接口封口，塌缩为三元内积 Σ A_ab B_bc C_ca</text>
+
+</svg>
